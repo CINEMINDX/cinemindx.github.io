@@ -119,8 +119,6 @@ input,select,button{border-radius:999px}
     <select id="lg"><option value="">كل اللغات</option></select>
     <select id="so"><option value="">الترتيب</option><option value="rt">الأعلى تقييمًا</option><option value="pp">الأكثر مشاهدة</option><option value="rn">الأطول</option></select>
     <select id="ui" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="tr">Türkçe</option><option value="fa">فارسی</option></select>
-    <button id="tm">🔎 TMDB</button>
-    <button class="p" id="add">+ أضف</button>
   </div>
   <div class="row tabs" id="tabs"></div>
   <div class="i" id="cnt" style="padding:0 0 8px"></div>
@@ -253,7 +251,6 @@ document.addEventListener('click',e=>{
 });
 $('q').oninput=$('g').onchange=$('lg').onchange=$('k').onchange=$('so').onchange=()=>{shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
-$('add').onclick=()=>{$('f').reset();$('dlg').showModal()};
 $('f').onsubmit=e=>{
   if(e.submitter&&e.submitter.value==='ok'&&$('nt').value.trim()){
     movies.unshift({id:Date.now(),own:1,t:$('nt').value.trim(),y:+$('ny').value||'',g:$('ng').value,k:$('nk').value,ss:+$('ns').value||0,s:'',r:0});save();render();
@@ -312,7 +309,7 @@ async function tmDetail(type,id){
     const vk=mk('a','Viki ↗','display:inline-block;margin:8px 14px 0 0;color:#d4a64a');vk.href='https://www.viki.com/search?q='+encodeURIComponent(d.title||d.name||'');vk.target='_blank';vk.rel='noopener';rs.appendChild(vk);
   }catch(e){st.textContent=T('tmf')}
 }
-$('tm').onclick=tmSearch;$('tmx').onclick=()=>$('tmd').close();
+$('tmx').onclick=()=>$('tmd').close();
 function applyLang(){
   const D=document.documentElement;D.lang=LANG;D.dir=(LANG==='ar'||LANG==='fa')?'rtl':'ltr';
   $('q').placeholder=T('ph');
@@ -320,7 +317,7 @@ function applyLang(){
   set('k',[T('kAll'),T('kMovie'),T('kSeries')]);
   set('so',[T('so0'),T('soRt'),T('soPp'),T('soRn')]);
   set('nk',[T('nMovie'),T('nSeries')]);
-  $('add').textContent=T('add');$('tm').textContent='🔎 '+T('tm');$('tmx').textContent=T('close');$('more').textContent=T('more');
+  $('tmx').textContent=T('close');$('more').textContent=T('more');
   $('tag').textContent=T('tag');$('ftt').textContent=T('ft');
   $('dt').textContent=T('dt');$('nt').placeholder=T('nt');$('ny').placeholder=T('ny');$('ns').placeholder=T('ns');
   $('sv').textContent=T('save');$('cn').textContent=T('cancel');
