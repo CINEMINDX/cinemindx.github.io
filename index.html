@@ -172,6 +172,10 @@ const IM=JSON.parse($('im').textContent),have=new Set(IM.map(a=>a[0].toLowerCase
 HM.forEach(a=>SS[a[0].toLowerCase()]=a[2]);
 movies=movies.concat(IM.map((a,i)=>({id:200000+i,t:a[0],y:a[1]||'',rt:a[2],gs:a[3].map(x=>GAR[x]),rn:a[4],pp:a[5],ws:a[6],ss:SS[a[0].toLowerCase()]||0,k:'series',src:1,s:'',r:0})));
 movies=movies.concat(HM.map((a,i)=>({id:100000+i,t:a[0],y:a[1],ss:a[2],gs:a[3].map(x=>GAR[x]),k:'series',s:'',r:0})).filter(m=>!have.has(m.t.toLowerCase())));
+/* ترتيب افتراضي: الأعمال المعروفة (الأكثر تصويتاً) أولاً، مع تثبيت أعمال محددة بالأعلى */
+const PIN=['breaking bad|series','prison break|series','inception|movie','interstellar|movie','the walking dead|series'];
+const pinIdx=m=>{const i=PIN.indexOf((m.t||'').toLowerCase()+'|'+(m.k||'movie'));return i<0?PIN.length:i};
+movies.sort((a,b)=>pinIdx(a)-pinIdx(b)||(+b.pp||0)-(+a.pp||0));
 let tab='all',shown=60,saveErr=false;
 try{
   const own=JSON.parse(localStorage.getItem('cm-own')||'[]'),st=JSON.parse(localStorage.getItem('cm-st')||'{}');
