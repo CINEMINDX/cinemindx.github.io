@@ -60,7 +60,16 @@ import { getMovie, getShow, getSeason, findId, poster, tmdb } from "./js/tmdb.js
 import { SourceStore } from "./js/sources.js";
 import { createPlayer } from "./js/player.js";
 import { CONFIG } from "./js/config.js";
-import { findFreeArchiveMovie } from "./js/free-sources.js";
+// تحميل البحث الأرشيفي اختيارياً حتى لا تتوقف صفحة المشاهدة إذا لم يكن الملف موجوداً على GitHub.
+let findFreeArchiveMovie = async () => null;
+try {
+  const archiveModule = await import("./js/free-sources.js");
+  if (typeof archiveModule.findFreeArchiveMovie === "function") {
+    findFreeArchiveMovie = archiveModule.findFreeArchiveMovie;
+  }
+} catch (archiveError) {
+  console.warn("Internet Archive helper is not installed; continuing without archive search.", archiveError);
+}
 
 const S = {
   ar: { back: "رجوع للمكتبة", nosrc: "ما لقينا حالياً مصدر تشغيل مباشر ومتاح لهذا العمل.", src: "مصدر", open: "فتح عند المزوّد", err: "تعذّر جلب البيانات من TMDB.", nf: "لم نجد هذا العمل.", next: "تعذّر هذا المصدر، جارٍ تجربة المصدر التالي…", allfail: "تعذّرت كل مصادر التشغيل المتاحة.", direct: "مباشر", embed: "تضمين", ptitle: "أماكن توفر العمل حول العالم", pnote: "هذه المنصات تعرض أماكن التوفر الرسمية؛ ظهور المنصة لا يعني أن بثها يمكن تشغيله داخل مشغلنا.", pnone: "لا توجد خدمة مشاهدة مسجّلة لهذا النطاق.", flatrate: "اشتراك", rent: "إيجار", buy: "شراء", pbuy: "شراء رقمي", plink: "عرض خيارات المشاهدة الرسمية ↗", attrib: "بيانات التوفر من JustWatch عبر TMDB.", country: "الدولة أو النطاق", allCountries: "كل الدول المتاحة", free: "مجاني", ads: "مجاني مع إعلانات", loading: "جارٍ جلب أماكن التوفر…", unavailable: "تعذّر جلب بيانات أماكن المشاهدة حالياً.", noProviders: "لا توجد منصات مسجلة لهذا العمل.", archive: "جارٍ البحث عن نسخة أرشيفية مفتوحة الترخيص…" },
@@ -85,7 +94,7 @@ function play(srcs, i = 0, auto = false) {
   if (!auto) $("#note").textContent = "";
   if (!srcs.length) {
     $("#srcs").innerHTML = "";
-    box.innerHTML = `<div class="msg">${esc(T.nosrc)}</div>`;
+    box.innerHTML = `<div class="msg">${esc(T.nosrc)}<br><span class="tiny">بيانات Netflix وApple TV تحدد مكان توفر العمل فقط، ولا تحتوي على ملف الفيديو. يلزم مصدر بث مباشر مصرح به حتى يعمل داخل المشغل.</span></div>`;
     return;
   }
   $("#srcs").innerHTML = srcs.map((s, n) => `<button data-n="${n}" class="${n === i ? "on" : ""}">${esc(s.label || T.src + " " + (n + 1))}${s.quality ? " • " + esc(s.quality) : ""} • ${esc(s.type === "embed" ? T.embed : T.direct)}</button>`).join("");
@@ -197,7 +206,8 @@ try {
   }
   play(available);
 } catch (e) {
-  $("#player").innerHTML = `<div class="msg err">${esc(e.message === "nf" ? T.nf : T.err)}</div>`;
+  console.error("CINEMIND_X watch page failed:", e);
+  $("#player").innerHTML = `<div class="msg err">${esc(e.message === "nf" ? T.nf : T.err)}<br><span class="tiny">افتح وحدة التحكم أو تحقق من وجود ملفات js/config.js وjs/tmdb.js وjs/sources.js وjs/player.js.</span></div>`;
 }
 </script>
 </body>
