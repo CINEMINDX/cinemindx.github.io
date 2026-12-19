@@ -82,6 +82,15 @@ kbd{font-size:.7rem;border:1px solid var(--line);border-radius:6px;padding:0 5px
 dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);width:min(760px,94vw);padding:16px}dialog::backdrop{background:rgba(0,0,0,.8)}
 .dh{display:flex;gap:16px}.dh img{width:140px;border-radius:14px;align-self:flex-start}.dh h2{margin:0 0 4px}.dm{color:var(--g2);font-size:.85rem}.dh p{color:#e2d6bd;font-size:.9rem;max-height:140px;overflow:auto}.db{display:flex;gap:8px;flex-wrap:wrap}.db a button{height:100%}
 #dv iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:12px}
+/* تفاصيل العمل: أزرار وأيقونات متناسقة مع هوية CINEMIND_X */
+.db{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.db button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 16px;border-radius:999px;font-weight:700;transition:transform .18s,border-color .18s,background .18s}
+.db button:hover{transform:translateY(-2px);border-color:var(--g);color:var(--g2)}
+.db button.gold:hover{color:#1a1206;filter:brightness(1.08)}
+.db button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.db button.gold svg{stroke:none}
+@media(max-width:560px){.db{gap:7px}.db button{min-height:40px;padding:8px 13px;font-size:.88rem}.db button svg{width:16px;height:16px}}
+
 @media(max-width:560px){.dh{flex-direction:column}.dh img{width:110px}}
 </style>
 </head>
@@ -122,8 +131,25 @@ dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);co
    <div class="pn"><h3>الرقابة الأبوية</h3><div class="tg">إخفاء محتوى +18<button class="sw"></button></div></div>
   </div></div>
 </section>
-<p style="text-align:center;color:var(--mute);font-size:.75rem;margin:30px 0">البيانات والصور من TMDB. هذا الموقع غير معتمد منه.</p></main>
-<dialog id="dg"><div class="dh"><img id="dp" alt=""><div><h2 id="dt"></h2><div class="dm" id="dm"></div><p id="dd"></p><div class="db"><button class="gold" id="dtr">▶ التريلر</button><button id="dfv">🔖 حفظ</button><a id="di" target="_blank" rel="noopener"><button>IMDb ↗</button></a><button id="dx">إغلاق</button></div></div></div><div id="dv"></div></dialog>
+<footer style="text-align:center;color:var(--g2);font-size:.85rem;margin:30px 0;padding:20px;border-top:1px solid var(--line)">🖤 CINEMIND_X — السينما بعين مختلفة<br>🎞️ بالأسود والذهبي… نروي القصة بشكل آخر.</footer></main>
+<dialog id="dg"><div class="dh"><img id="dp" alt=""><div><h2 id="dt"></h2><div class="dm" id="dm"></div><p id="dd"></p><div class="db">
+  <button class="gold" id="dwatch" type="button" title="مشاهدة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/></svg>
+    <span>مشاهدة</span>
+  </button>
+  <button id="dtr" type="button" title="التريلر">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4m-4 6h4m10-6h4m-4 6h4"/></svg>
+    <span>التريلر</span>
+  </button>
+  <button id="dfv" type="button" title="حفظ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-3.8L6 21z"/></svg>
+    <span>حفظ</span>
+  </button>
+  <button id="dx" type="button" title="إغلاق">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    <span>إغلاق</span>
+  </button>
+</div></div></div><div id="dv"></div></dialog>
 <nav class="bn"><a href="#home" data-p="home"><span>⌂</span>الرئيسية</a><a href="#library" data-p="library"><span>▦</span>المكتبة</a><a href="#classics" data-p="classics"><span>★</span>التحف</a><a href="#settings" data-p="settings"><span>⚙</span>الإعدادات</a></nav>
 <script>
 var K='14169778c1429a0057cc2e019e83b463',A='https://api.themoviedb.org/3/',IM='https://image.tmdb.org/t/p/',GN={},ALL={},FAV=[],RC=0;
@@ -166,9 +192,8 @@ function favRender(){var el=document.getElementById('fv');el.innerHTML=FAV.lengt
 function toggleFav(k){var m=ALL[k];if(!m)return;var i=-1;FAV.forEach(function(f,j){if(f.id==m.id&&f.mt==m.mt)i=j});if(i>=0)FAV.splice(i,1);else FAV.unshift({id:m.id,mt:m.mt,title:m.title,name:m.name,poster_path:m.poster_path,vote_average:m.vote_average,release_date:m.release_date,first_air_date:m.first_air_date,genre_ids:m.genre_ids});try{localStorage.setItem('cmx-fav',JSON.stringify(FAV))}catch(e){}document.querySelectorAll('[data-f="'+k+'"]').forEach(function(b){b.textContent=i>=0?'🏷':'🔖'});favRender()}
 var dg=document.getElementById('dg');
 function openD(k){var m=ALL[k];if(!m)return;document.getElementById('dp').src=IM+'w342'+m.poster_path;document.getElementById('dt').textContent=ttl(m);document.getElementById('dm').textContent=(m.mt=='tv'?'مسلسل':'فيلم')+' • '+yr(m)+' • ★ '+(m.vote_average||0).toFixed(1)+(GN[(m.genre_ids||[])[0]]?' • '+GN[m.genre_ids[0]]:'');document.getElementById('dd').textContent=m.overview||'لا يوجد وصف متاح.';
- var im=document.getElementById('di');im.style.display='none';api(m.mt+'/'+m.id+'/external_ids').then(function(j){if(j.imdb_id){im.href='https://www.imdb.com/title/'+j.imdb_id+'/';im.style.display=''}}).catch(function(){});
- var tr=document.getElementById('dtr');tr.onclick=function(){tr.textContent='…';api(m.mt+'/'+m.id+'/videos').then(function(j){var v=(j.results||[]).filter(function(x){return x.site=='YouTube'});if(!v.length)return api(m.mt+'/'+m.id+'/videos',{language:'en-US'});return j}).then(function(j){var v=(j.results||[]).filter(function(x){return x.site=='YouTube'}),t=v.filter(function(x){return x.type=='Trailer'})[0]||v[0];if(!t)throw 0;document.getElementById('dv').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(t.key)+'" allow="fullscreen" allowfullscreen></iframe>';tr.textContent='▶ التريلر'}).catch(function(){tr.textContent='ما في تريلر'})};tr.textContent='▶ التريلر';document.getElementById('dv').innerHTML='';
- document.getElementById('dfv').onclick=function(){toggleFav(k)};dg.showModal()}
+ document.getElementById('dwatch').onclick=function(){location.href='watch.html?type='+encodeURIComponent(m.mt)+'&id='+encodeURIComponent(m.id)};var tr=document.getElementById('dtr');tr.onclick=function(){tr.textContent='…';api(m.mt+'/'+m.id+'/videos').then(function(j){var v=(j.results||[]).filter(function(x){return x.site=='YouTube'});if(!v.length)return api(m.mt+'/'+m.id+'/videos',{language:'en-US'});return j}).then(function(j){var v=(j.results||[]).filter(function(x){return x.site=='YouTube'}),t=v.filter(function(x){return x.type=='Trailer'})[0]||v[0];if(!t)throw 0;document.getElementById('dv').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(t.key)+'" allow="fullscreen" allowfullscreen></iframe>';tr.textContent='▶ التريلر'}).catch(function(){tr.textContent='ما في تريلر'})};tr.textContent='▶ التريلر';document.getElementById('dv').innerHTML='';
+ document.getElementById('dfv').onclick=function(){toggleFav(k);document.getElementById('dfv').querySelector('span').textContent=isFav(m)?'محفوظ':'حفظ'};document.getElementById('dfv').querySelector('span').textContent=isFav(m)?'محفوظ':'حفظ';dg.showModal()}
 document.getElementById('dx').onclick=function(){dg.close()};dg.addEventListener('close',function(){document.getElementById('dv').innerHTML=''});
 document.getElementById('hd').onclick=function(){var m=HS[si];if(m){ALL[m.mt+m.id]=m;openD(m.mt+m.id)}};
 document.getElementById('hf').onclick=function(){var m=HS[si];if(m){ALL[m.mt+m.id]=m;toggleFav(m.mt+m.id)}};
