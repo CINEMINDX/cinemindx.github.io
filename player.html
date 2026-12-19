@@ -124,6 +124,7 @@ footer{max-width:1120px;margin:18px auto 28px;padding:0 18px}
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script>
 /* الاستخدام: player.html?src=رابط-الفيديو&sub=رابط-الترجمة&title=اسم-الفيلم
    src يجب أن يكون رابط ملف فيديو مباشر مدعومًا من المتصفح، وليس رابط صفحة موقع. */
@@ -209,6 +210,7 @@ $("tog").onclick=()=>{
 function shift(d){offset=Math.round((offset+d)*10)/10;$("delay").textContent=(offset>0?"+":"")+offset.toFixed(1)+"s";render()}
 $("early").onclick=()=>shift(-.5);
 $("late").onclick=()=>shift(.5);
+v.addEventListener("error",()=>message("تعذر تشغيل الفيديو. تأكد أن الرابط مباشر ويسمح بالوصول من موقع CINEMIND_X."));
 if(videoUrl){
  const isHls=/\.m3u8(?:$|[?#])/i.test(videoUrl);
  if(isHls && window.Hls && Hls.isSupported()){
@@ -216,7 +218,8 @@ if(videoUrl){
    hls.on(Hls.Events.MANIFEST_PARSED,()=>message("تم تحميل البث. اضغط تشغيل."));
    hls.on(Hls.Events.ERROR,(_event,data)=>{if(data.fatal)message("تعذر تشغيل بث HLS؛ تحقق من الرابط أو صلاحية الوصول.")});
    window.addEventListener("beforeunload",()=>hls.destroy(),{once:true});
- }else{v.src=videoUrl;v.load();message("تم تحميل رابط الفيديو. اضغط تشغيل.");}
+ }else if(isHls && !v.canPlayType("application/vnd.apple.mpegurl")){message("متصفحك لا يدعم HLS حالياً؛ تعذر تحميل مشغل HLS.");}
+ else{v.src=videoUrl;v.load();message("تم تحميل رابط الفيديو. اضغط تشغيل.");}
 }
 if(subUrl){
  fetch(subUrl).then(r=>{if(!r.ok)throw Error("HTTP");return r.arrayBuffer()}).then(loadSub)
@@ -224,6 +227,5 @@ if(subUrl){
 }
 window.addEventListener("beforeunload",()=>{if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);if(subtitleObjectUrl)URL.revokeObjectURL(subtitleObjectUrl)});
 </script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 </body>
 </html>

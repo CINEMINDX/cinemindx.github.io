@@ -205,11 +205,23 @@ async function playConfiguredSource(seasonNumber = null, episodeNumber = null, d
     const items = catalog.items || {};
     const exactKey = type === 'tv' && seasonNumber !== null && episodeNumber !== null
       ? `tv:${id}:${seasonNumber}:${episodeNumber}` : `${type}:${id}`;
-    const list = items[exactKey] || (type === 'tv' ? items[`tv:${id}`] : []) || [];
-    const source = Array.isArray(list) ? list.find(s => s && s.url && /^https?:\/\//i.test(s.url) && ['mp4','hls','embed'].includes(s.type)) : null;
+    const exactList = Array.isArray(items[exactKey]) ? items[exactKey] : [];
+    const fallbackList = type === 'tv' && Array.isArray(items[`tv:${id}`]) ? items[`tv:${id}`] : [];
+    let source = [...(exactList.length ? exactList : fallbackList)].find(s => s && s.url && /^https?:\/\//i.test(s.url) && ['mp4','hls','embed'].includes(s.type));
+    if (!source && type === 'movie') {
+      try {
+        const cleanTitle = String(displayName || $('title').textContent).replace(/\s*\(\d{4}\)\s*$/, '').trim();
+        const releaseYear = String(yearQ || $('title').textContent.match(/\((\d{4})\)/)?.[1] || '');
+        if (releaseYear) {
+          const { findFreeArchiveMovie } = await import('./free-sources.js');
+          const freeCopy = await findFreeArchiveMovie(cleanTitle, releaseYear);
+          if (freeCopy?.url) source = { ...freeCopy, label: freeCopy.label || 'Internet Archive — ترخيص مفتوح' };
+        }
+      } catch (_) {}
+    }
     if (!source) {
       frame.removeAttribute('src');
-      $('frameLoading').innerHTML = '<div><strong>لا يوجد مصدر مشاهدة مضاف لهذا العمل</strong>يمكن إضافة رابط مرخّص في data/sources.json لهذا الفيلم أو لهذه الحلقة.</div>';
+      $('frameLoading').innerHTML = '<div><strong>لا يوجد مصدر مشاهدة متاح لهذا العمل</strong>أضف مصدراً تملك حق استخدامه في لوحة الإدارة، أو تحقق من توفر نسخة مفتوحة الترخيص.</div>';
       return;
     }
     sourceUrl = source.url;
@@ -232,7 +244,7 @@ function renderEpisode(ep, seasonNumber) {
   });
 }
 
-async function loadSeason(seasonNumber) {
+async function loadSeason(seasonNumber, preferredEpisode = null) {
   $('episodes').innerHTML = '<div class="state">جاري تحميل الحلقات...</div>';
   $('episodeDetail').classList.add('hidden');
   try {
@@ -257,7 +269,9 @@ async function loadSeason(seasonNumber) {
       button.addEventListener('click', () => renderEpisode(ep, seasonNumber));
       $('episodes').appendChild(button);
     });
-    renderEpisode(episodes[0], seasonNumber);
+    const wantedEpisode = Number(preferredEpisode || params.get("episode") || params.get("e") || 0);
+    const selectedEpisode = episodes.find(ep => ep.episode_number === wantedEpisode) || episodes[0];
+    renderEpisode(selectedEpisode, seasonNumber);
   } catch(e) {
     $('episodes').innerHTML = '<div class="state">تعذر تحميل حلقات هذا الموسم حالياً.</div>';
   }
@@ -324,12 +338,13 @@ async function start() {
           });
           $('seasonBar').appendChild(button);
         });
-        const requested = Number(params.get('season'));
+        const requested = Number(params.get('season') || params.get('s'));
         const initial = seasons.find(s => s.season_number === requested) || seasons[0];
         const selectedIndex = seasons.indexOf(initial);
         [...$('seasonBar').children].forEach(b => b.classList.remove('active'));
         if ($('seasonBar').children[selectedIndex]) $('seasonBar').children[selectedIndex].classList.add('active');
-        await loadSeason(initial.season_number);
+        const requestedEpisode = Number(params.get("episode") || params.get("e") || 0);
+        await loadSeason(initial.season_number, requestedEpisode);
       } else {
         $('seasonBar').innerHTML = '<div class="state">لا توجد مواسم مسجلة لهذا المسلسل.</div>';
       }
@@ -337,9 +352,7 @@ async function start() {
 
     if (type === 'movie') await playConfiguredSource(null, null, name);
     else {
-      const activeSeason = Number(params.get('season') || 1);
-      const activeEpisode = Number(params.get('episode') || 1);
-      await playConfiguredSource(activeSeason, activeEpisode, name);
+      // loadSeason يشغّل الحلقة المطلوبة تلقائياً، مع دعم روابط season/episode و s/e.
     }
 
     document.title = name + ' — CINEMIND_X';
