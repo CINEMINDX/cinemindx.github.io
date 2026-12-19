@@ -1,367 +1,204 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090807">
-<title>CINEMIND_X | مشاهدة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CINEMIND_x</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Cinzel:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:dark;--bg:#090807;--panel:#15110b;--gold:#d4a64a;--gold2:#f0cf7b;--line:#493719;--text:#f4ead8;--muted:#b8aa91}
+:root{color-scheme:dark;--bg:#0b0907;--ink:#f2e8d5;--card:#16110d;--line:#3a2d1c;--accent:#d4a64a;--mute:#a8987c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -15%,#211a0d 0%,var(--bg) 52%);color:var(--text);font-family:Tajawal,Tahoma,Arial,sans-serif}
-body{padding:0 12px}.wrap{max-width:1120px;margin:auto}
-.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 14px;margin-bottom:15px;border-bottom:1px solid var(--line)}
-.logo{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:2px;color:var(--gold2);font-size:22px;direction:ltr}
-.back{border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:var(--gold);text-decoration:none}
-a{color:var(--gold);text-decoration:none}main{padding-bottom:8px}
-.state{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-right:3px solid var(--gold);border-radius:10px;background:var(--panel);color:#c8b995;font-size:13px;line-height:1.9}
-.hidden{display:none!important}
-.details{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:18px}
-.poster{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#17120b;object-fit:cover}
-h1{font-size:clamp(21px,4vw,30px);margin:0 0 8px;color:var(--gold2)}
-.meta{color:var(--muted);font-size:14px;line-height:1.9;margin-bottom:12px}
-.overview{font-size:15px;line-height:1.9;color:#e4d8c2;margin:0}
-.section-title{color:var(--gold2);font-size:18px;margin:22px 0 12px}
-button{background:#17130b;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer}
-button:hover{border-color:var(--gold2);color:var(--gold2)}
-.player-shell{display:block!important;width:100%;border:1px solid #8a682b;border-radius:15px;overflow:hidden;background:#000;box-shadow:0 15px 45px #0009,0 0 0 1px #d6a94a20}
-.player-brandbar{min-height:48px;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:linear-gradient(135deg,#2b210e,#0d0b07);border-bottom:1px solid var(--gold)}
-.player-brandbar strong{color:var(--gold2);font-family:Cinzel,Georgia,serif;letter-spacing:1px;direction:ltr;font-size:16px}
-.player-brandbar span{color:var(--muted);font-size:12px}
-.video-stage{position:relative;background:#000;aspect-ratio:16/9;min-height:210px;display:block!important;overflow:hidden}
-.video-stage iframe{position:absolute;inset:0;width:100%;height:100%;min-height:210px;border:0;display:block;background:#000}
-.frame-loading{position:absolute;z-index:2;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#050403;color:var(--muted);line-height:2;pointer-events:none}
-.frame-loading strong{display:block;color:var(--gold2);font-size:18px}
-.player-actions{display:flex!important;justify-content:space-between;gap:8px;padding:10px;background:#100e09;border-top:1px solid var(--line)}
-.player-actions button{flex:1;border-color:var(--gold);color:var(--gold2);border-radius:9px}
-.small-note{font-size:12px;color:var(--muted);line-height:1.8;margin:8px 2px 0}
-.season-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px}
-.season-btn,.episode-btn{border:1px solid var(--line);background:#100d08;color:var(--text);border-radius:9px;padding:10px 13px;font:inherit;cursor:pointer}
-.season-btn.active,.episode-btn.active{border-color:var(--gold);background:#2a1e0b;color:var(--gold2)}
-.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.episode-btn{text-align:right;min-height:75px;line-height:1.7}
-.episode-btn strong{display:block;color:var(--gold2);font-size:14px}
-.episode-btn span{display:block;color:var(--muted);font-size:12px}
-.episode-detail{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.episode-detail h3{margin:0 0 7px;color:var(--gold2);font-size:16px}
-.episode-detail p{margin:0;color:#d9cbb3;font-size:13px;line-height:1.9}
-.social{margin:22px 0 8px;padding:18px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center}
-.social-title{margin:0 0 14px;color:var(--gold2);font-size:16px}
-.social-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.social-links a{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:#0d0b08;font-size:14px}
-.social-brand{margin:14px 0 0;color:var(--muted);font-size:12px;letter-spacing:1px}
-@media(max-width:600px){
- body{padding:0 9px}.details{grid-template-columns:105px minmax(0,1fr);gap:12px}
- .video-stage{min-height:230px}.video-stage iframe{min-height:230px}
- .player-brandbar{padding:10px}.player-brandbar strong{font-size:14px}
- .player-brandbar span{font-size:11px}.player-actions{padding:9px}
- .episodes{grid-template-columns:1fr 1fr}.episode-btn{padding:9px}
- button{padding:8px 10px;font-size:12px}.logo{font-size:17px}
-}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;padding:14px;min-height:100%}
+.w{max-width:960px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.br{font-family:'Cinzel',serif;font-weight:800;font-size:1.4rem;letter-spacing:.12em;background:linear-gradient(90deg,#f3d58a,#b78a35);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+a{color:var(--accent)}
+select,button{font:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:800}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pl{aspect-ratio:16/9;background:#050403;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;position:relative}
+.pl video,.pl iframe{width:100%;height:100%;border:0;background:#000}
+.msg{padding:18px;color:var(--mute);text-align:center;line-height:1.9}
+.msg.err{color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.info{display:flex;gap:16px;margin:16px 0;flex-wrap:wrap}
+.info img{width:140px;border-radius:12px;border:1px solid var(--line);align-self:flex-start}
+.info h1{margin:0 0 6px;font-size:1.5rem;color:var(--accent)}
+.meta{color:var(--mute);font-size:.9rem}
+.info>div{flex:1;min-width:220px;line-height:1.8}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.eps button{text-align:start}
+.note{color:var(--accent);font-size:.88rem;margin:6px 0;min-height:1.2em}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:#100c09}
+.box h2{margin:0 0 8px;font-size:1rem;color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.82rem}
+.tiny{color:var(--mute);font-size:.75rem;line-height:1.7}
+.provider-region{border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.provider-region h3{font-size:.92rem;color:var(--accent);margin:0 0 8px}
+.provider-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 9px}
+.provider-chip img{width:23px;height:23px;object-fit:contain;border-radius:5px}
+.provider-group{margin:8px 0}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="page-head">
-  <div class="logo">CINEMIND_X</div>
-  <a class="back" href="./">العودة للمكتبة</a>
-</header>
-
-<main>
-  <div id="loading" class="state">جاري تحميل معلومات العمل...</div>
-  <div id="error" class="state hidden"></div>
-
-  <section id="content" class="hidden">
-    <div class="details">
-      <img id="poster" class="poster" alt="ملصق العمل">
-      <div>
-        <h1 id="title"></h1>
-        <div id="meta" class="meta"></div>
-        <p id="overview" class="overview"></p>
-      </div>
-    </div>
-
-    <section id="seriesBox" class="hidden">
-      <h2 class="section-title">المواسم</h2>
-      <div id="seasonBar" class="season-bar"></div>
-      <h2 class="section-title" id="episodesHeading">حلقات الموسم</h2>
-      <div id="episodes" class="episodes"></div>
-      <div id="episodeDetail" class="episode-detail hidden">
-        <h3 id="episodeTitle"></h3>
-        <p id="episodeOverview"></p>
-      </div>
-    </section>
-
-    <h2 class="section-title">المشاهدة</h2>
-    <div class="player-shell" id="cinemindPlayer">
-      <div class="player-brandbar">
-        <strong>CINEMIND_X</strong>
-        <span>منصة المشاهدة</span>
-      </div>
-      <div class="video-stage" id="videoStage">
-        <div class="frame-loading" id="frameLoading">
-          <div><strong>جاري فتح الفيلم...</strong>يرجى الانتظار</div>
-        </div>
-        <iframe id="lookmovieFrame" title="مشاهدة الفيلم"
-          allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
-          allowfullscreen
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
-      <div class="player-actions">
-        <button type="button" id="playerFull">⛶ ملء الشاشة</button>
-        <button type="button" id="playerOpen">فتح المصدر ↗</button>
-      </div>
-    </div>
-    <p class="small-note">واجهة المشغّل من CINEMIND_X، ومحتوى المشاهدة يُعرض من المصدر داخل الإطار. إذا منع المصدر التضمين، استخدم زر فتح المصدر.</p>
-  </section>
-</main>
-
-<footer class="social">
-  <h2 class="social-title">يمكنكم متابعة صفحاتنا على مواقع التواصل</h2>
-  <nav class="social-links">
-    <a href="https://youtube.com/@cinemind_x" target="_blank" rel="noopener noreferrer">YouTube</a>
-    <a href="https://www.instagram.com/cinemind_x/" target="_blank" rel="noopener noreferrer">Instagram</a>
-    <a href="https://www.tiktok.com/@cinemind_x" target="_blank" rel="noopener noreferrer">TikTok</a>
-    <a href="https://t.me/CINEMIND_X" target="_blank" rel="noopener noreferrer">Telegram</a>
-  </nav>
-  <p class="social-brand">CINEMIND_X — السينما بعين مختلفة</p>
-</footer>
+<div class="w">
+  <header class="hd"><a class="br" href="./">CINEMIND</a><span class="meta" id="crumb"></span></header>
+  <div class="pl" id="player"><div class="msg" id="ld">…</div></div>
+  <div class="row" id="srcs"></div>
+  <div class="note" id="note"></div>
+  <div class="info" id="info"></div>
+  <section class="box" id="prov" hidden></section>
+  <div id="tv" hidden>
+    <div class="row"><select id="season"></select></div>
+    <div class="eps" id="eps"></div>
+  </div>
 </div>
+<script type="module">
+import { getMovie, getShow, getSeason, findId, poster, tmdb } from "./js/tmdb.js";
+import { SourceStore } from "./js/sources.js";
+import { createPlayer } from "./js/player.js";
+import { CONFIG } from "./js/config.js";
+import { findFreeArchiveMovie } from "./js/free-sources.js";
 
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const raw = (params.get('type') || params.get('media_type') || 'movie').toLowerCase();
-const type = ['tv','show','series'].includes(raw) ? 'tv' : 'movie';
+const S = {
+  ar: { back: "رجوع للمكتبة", nosrc: "ما لقينا حالياً مصدر تشغيل مباشر ومتاح لهذا العمل.", src: "مصدر", open: "فتح عند المزوّد", err: "تعذّر جلب البيانات من TMDB.", nf: "لم نجد هذا العمل.", next: "تعذّر هذا المصدر، جارٍ تجربة المصدر التالي…", allfail: "تعذّرت كل مصادر التشغيل المتاحة.", direct: "مباشر", embed: "تضمين", ptitle: "أماكن توفر العمل حول العالم", pnote: "هذه المنصات تعرض أماكن التوفر الرسمية؛ ظهور المنصة لا يعني أن بثها يمكن تشغيله داخل مشغلنا.", pnone: "لا توجد خدمة مشاهدة مسجّلة لهذا النطاق.", flatrate: "اشتراك", rent: "إيجار", buy: "شراء", pbuy: "شراء رقمي", plink: "عرض خيارات المشاهدة الرسمية ↗", attrib: "بيانات التوفر من JustWatch عبر TMDB.", country: "الدولة أو النطاق", allCountries: "كل الدول المتاحة", free: "مجاني", ads: "مجاني مع إعلانات", loading: "جارٍ جلب أماكن التوفر…", unavailable: "تعذّر جلب بيانات أماكن المشاهدة حالياً.", noProviders: "لا توجد منصات مسجلة لهذا العمل.", archive: "جارٍ البحث عن نسخة أرشيفية مفتوحة الترخيص…" },
+  en: { back: "Back to library", nosrc: "No direct playable source was found for this title.", src: "Source", open: "Open at provider", err: "Could not load data from TMDB.", nf: "Title not found.", next: "This source failed, trying the next one…", allfail: "All available playback sources failed.", direct: "Direct", embed: "Embed", ptitle: "Worldwide availability", pnote: "These are official availability listings; a listed platform does not mean its stream can play inside this site.", pnone: "No service is listed for this region.", flatrate: "Subscription", rent: "Rent", buy: "Buy", pbuy: "Digital purchase", plink: "See official viewing options ↗", attrib: "Availability data by JustWatch via TMDB.", country: "Country or region", allCountries: "All available countries", free: "Free", ads: "Free with ads", loading: "Loading availability…", unavailable: "Could not load availability right now.", noProviders: "No providers are listed for this title.", archive: "Searching for an openly licensed archive copy…" },
+};
+const T = S[CONFIG.ui] || S.en;
+const D = document.documentElement;
+D.lang = CONFIG.ui; D.dir = CONFIG.ui === "ar" || CONFIG.ui === "fa" ? "rtl" : "ltr";
 
-let id = params.get('id') || params.get('tmdb_id') ||
-         params.get('tmdbId') || params.get('movie_id') ||
-         params.get('tv_id');
+const $ = (s) => document.querySelector(s);
+const esc = (t = "") => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const q = new URLSearchParams(location.search);
+const type = q.get("type") === "tv" ? "tv" : "movie";
+let id = +q.get("id") || 0;
+let season = +q.get("s") || 1, ep = +q.get("e") || 1, cur = null;
+const store = await new SourceStore().load(CONFIG.sourcesUrl);
+const sources = () => store.resolve(type, id, type === "tv" ? season : null, ep);
 
-const titleQ = params.get('title') || params.get('name') || params.get('q') || '';
-const yearQ = params.get('year') || params.get('y') || '';
-let key = '14169778c1429a0057cc2e019e83b463';
-let lang = 'ar-IQ';
-
-try {
-  key = localStorage.getItem('cm-key') || key;
-  const savedLang = localStorage.getItem('cm-lang');
-  lang = ({ar:'ar-IQ',en:'en-US',fr:'fr-FR',es:'es-ES',tr:'tr-TR',fa:'fa-IR'})[savedLang] || lang;
-} catch(e) {}
-
-async function api(path) {
-  const url = new URL('https://api.themoviedb.org/3' + path);
-  url.searchParams.set('api_key', key);
-  url.searchParams.set('language', lang);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('TMDB ' + response.status);
-  return response.json();
-}
-
-const slug = s => (s || '').normalize('NFKD')
-  .replace(/[\u0300-\u036f]/g,'').toLowerCase()
-  .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const year = d => (d || '').slice(0,4);
-
-function fail(message) {
-  $('loading').classList.add('hidden');
-  $('error').textContent = message;
-  $('error').classList.remove('hidden');
-}
-
-let sourceUrl = '';
-const frame = $('lookmovieFrame');
-
-$('playerFull').addEventListener('click', async () => {
-  const player = $('cinemindPlayer');
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else if (player.requestFullscreen) await player.requestFullscreen();
-    else window.open(sourceUrl, '_blank', 'noopener,noreferrer');
-  } catch(e) {
-    if (sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer');
+function play(srcs, i = 0, auto = false) {
+  cur?.destroy();
+  const box = $("#player");
+  if (!auto) $("#note").textContent = "";
+  if (!srcs.length) {
+    $("#srcs").innerHTML = "";
+    box.innerHTML = `<div class="msg">${esc(T.nosrc)}</div>`;
+    return;
   }
-});
-
-$('playerOpen').addEventListener('click', () => {
-  if (sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer');
-});
-
-frame.addEventListener('load', () => {
-  $('frameLoading').classList.add('hidden');
-});
-
-async function playConfiguredSource(seasonNumber = null, episodeNumber = null, displayName = '') {
-  $('playerOpen').disabled = true;
-  sourceUrl = '';
-  $('frameLoading').classList.remove('hidden');
-  $('frameLoading').innerHTML = '<div><strong>جاري البحث عن مصدر المشاهدة...</strong>لحظة واحدة</div>';
+  $("#srcs").innerHTML = srcs.map((s, n) => `<button data-n="${n}" class="${n === i ? "on" : ""}">${esc(s.label || T.src + " " + (n + 1))}${s.quality ? " • " + esc(s.quality) : ""} • ${esc(s.type === "embed" ? T.embed : T.direct)}</button>`).join("");
+  $("#srcs").onclick = (e) => { const n = e.target.closest("button")?.dataset.n; if (n != null) play(srcs, +n); };
+  cur = createPlayer(box, srcs[i], (k, why, s) => {
+    if (i + 1 < srcs.length) { $("#note").textContent = T.next; play(srcs, i + 1, true); return; }
+    $("#note").textContent = srcs.length > 1 ? T.allfail : "";
+    box.innerHTML = `<div class="msg err">${esc(why)}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(T.open)}</a></div>`;
+  }, () => { if (auto) $("#note").textContent = ""; });
+}
+async function providers() {
+  const box = $("#prov");
+  box.hidden = false;
+  box.innerHTML = `<h2>${esc(T.ptitle)}</h2><div class="tiny">${esc(T.loading)}</div>`;
   try {
-    const catalog = await fetch('./data/sources.json', {cache:'no-store'}).then(r => r.ok ? r.json() : ({items:{}}));
-    const items = catalog.items || {};
-    const exactKey = type === 'tv' && seasonNumber !== null && episodeNumber !== null
-      ? `tv:${id}:${seasonNumber}:${episodeNumber}` : `${type}:${id}`;
-    const exactList = Array.isArray(items[exactKey]) ? items[exactKey] : [];
-    const fallbackList = type === 'tv' && Array.isArray(items[`tv:${id}`]) ? items[`tv:${id}`] : [];
-    let source = [...(exactList.length ? exactList : fallbackList)].find(s => s && s.url && /^https?:\/\//i.test(s.url) && ['mp4','hls','embed'].includes(s.type));
-    if (!source && type === 'movie') {
-      try {
-        const cleanTitle = String(displayName || $('title').textContent).replace(/\s*\(\d{4}\)\s*$/, '').trim();
-        const releaseYear = String(yearQ || $('title').textContent.match(/\((\d{4})\)/)?.[1] || '');
-        if (releaseYear) {
-          const { findFreeArchiveMovie } = await import('./free-sources.js');
-          const freeCopy = await findFreeArchiveMovie(cleanTitle, releaseYear);
-          if (freeCopy?.url) source = { ...freeCopy, label: freeCopy.label || 'Internet Archive — ترخيص مفتوح' };
-        }
-      } catch (_) {}
+    const path = type === "tv" ? `/tv/${id}/watch/providers` : `/movie/${id}/watch/providers`;
+    const [availability, regionData] = await Promise.all([
+      tmdb(path, { language: "en-US" }),
+      tmdb("/watch/providers/regions", { language: "en-US" })
+    ]);
+    const all = availability.results || {};
+    const regions = new Map((regionData.results || []).map(r => [r.iso_3166_1, r.english_name || r.native_name || r.iso_3166_1]));
+    const codes = Object.keys(all).filter(code => all[code] && ["flatrate", "rent", "buy", "free", "ads"].some(k => all[code][k]?.length));
+    const locale = CONFIG.ui === "ar" ? "ar" : CONFIG.lang;
+    const displayNames = new Intl.DisplayNames([locale], { type: "region" });
+    const countryName = code => {
+      try { return displayNames.of(code) || regions.get(code) || code; }
+      catch { return regions.get(code) || code; }
+    };
+    codes.sort((a,b) => countryName(a).localeCompare(countryName(b), locale));
+    let selected = "";
+    try { selected = localStorage.getItem("cm-reg") || ""; } catch {}
+    if (!codes.includes(selected)) {
+      const browserRegion = (navigator.language.split("-")[1] || "").toUpperCase();
+      selected = codes.includes(browserRegion) ? browserRegion : "*";
     }
-    if (!source) {
-      frame.removeAttribute('src');
-      $('frameLoading').innerHTML = '<div><strong>لا يوجد مصدر مشاهدة متاح لهذا العمل</strong>أضف مصدراً تملك حق استخدامه في لوحة الإدارة، أو تحقق من توفر نسخة مفتوحة الترخيص.</div>';
+    if (!codes.length) {
+      box.innerHTML = `<h2>${esc(T.ptitle)}</h2><div class="msg">${esc(T.noProviders)}</div><div class="tiny">${esc(T.attrib)}</div>`;
       return;
     }
-    sourceUrl = source.url;
-    $('playerOpen').disabled = false;
-    if (source.type === 'embed') frame.src = source.url;
-    else frame.src = './player.html?src=' + encodeURIComponent(source.url) + '&title=' + encodeURIComponent(displayName || $('title').textContent);
-  } catch (e) {
-    $('frameLoading').innerHTML = '<div><strong>تعذر قراءة مصادر المشاهدة</strong>تحقق من ملف data/sources.json.</div>';
-  }
-}
-
-function renderEpisode(ep, seasonNumber) {
-  $('episodeTitle').textContent =
-    `الموسم ${seasonNumber} — الحلقة ${ep.episode_number}: ${ep.name || 'بدون عنوان'}`;
-  $('episodeOverview').textContent = ep.overview || 'لا يتوفر ملخص لهذه الحلقة.';
-  $('episodeDetail').classList.remove('hidden');
-  playConfiguredSource(seasonNumber, ep.episode_number, ep.name || 'حلقة مسلسل');
-  document.querySelectorAll('.episode-btn').forEach(button => {
-    button.classList.toggle('active', button.dataset.episode === String(ep.episode_number));
-  });
-}
-
-async function loadSeason(seasonNumber, preferredEpisode = null) {
-  $('episodes').innerHTML = '<div class="state">جاري تحميل الحلقات...</div>';
-  $('episodeDetail').classList.add('hidden');
-  try {
-    const season = await api(`/tv/${id}/season/${seasonNumber}`);
-    const episodes = season.episodes || [];
-    $('episodesHeading').textContent = `حلقات ${season.name || 'الموسم ' + seasonNumber}`;
-    $('episodes').innerHTML = '';
-    if (!episodes.length) {
-      $('episodes').innerHTML = '<div class="state">لا توجد حلقات مسجلة لهذا الموسم.</div>';
-      return;
-    }
-    episodes.forEach(ep => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'episode-btn';
-      button.dataset.episode = String(ep.episode_number);
-      const strong = document.createElement('strong');
-      strong.textContent = `الحلقة ${ep.episode_number}: ${ep.name || 'بدون عنوان'}`;
-      const span = document.createElement('span');
-      span.textContent = ep.air_date ? `تاريخ العرض: ${ep.air_date}` : '';
-      button.append(strong, span);
-      button.addEventListener('click', () => renderEpisode(ep, seasonNumber));
-      $('episodes').appendChild(button);
-    });
-    const wantedEpisode = Number(preferredEpisode || params.get("episode") || params.get("e") || 0);
-    const selectedEpisode = episodes.find(ep => ep.episode_number === wantedEpisode) || episodes[0];
-    renderEpisode(selectedEpisode, seasonNumber);
-  } catch(e) {
-    $('episodes').innerHTML = '<div class="state">تعذر تحميل حلقات هذا الموسم حالياً.</div>';
-  }
-}
-
-async function start() {
-  try {
-    let item;
-    if (id && /^\d+$/.test(id)) {
-      try { item = await api(`/${type}/${id}`); }
-      catch (lookupError) { if (!titleQ) throw lookupError; id = ''; }
-    }
-    if (!item && titleQ) {
-      const search = await api(`/search/${type}?query=${encodeURIComponent(titleQ)}`);
-      const results = search.results || [];
-      const wantedYear = String(yearQ || '');
-      const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
-      item = results.find(x => normalize(x.title || x.name) === normalize(titleQ) &&
-        (!wantedYear || String((x.release_date || x.first_air_date || '')).slice(0,4) === wantedYear)) ||
-        results.find(x => !wantedYear || String((x.release_date || x.first_air_date || '')).slice(0,4) === wantedYear) ||
-        results[0];
-      if (!item) throw new Error('لم أجد هذا العنوان في TMDB.');
-      id = String(item.id);
-      item = await api(`/${type}/${id}`);
-    }
-    if (!item) throw new Error('رابط المشاهدة لا يحتوي رقم العمل أو اسمه.');
-
-    const external = await api(`/${type}/${id}/external_ids`);
-    const name = item.title || item.name || titleQ || 'عمل سينمائي';
-    const original = item.original_title || item.original_name || name;
-    const releaseYear = year(item.release_date || item.first_air_date) || yearQ;
-    const imdb = (external.imdb_id || '').replace(/^tt/, '');
-
-    $('title').textContent = name + (releaseYear ? ` (${releaseYear})` : '');
-    $('meta').textContent = [
-      releaseYear,
-      item.vote_average ? '⭐ ' + Number(item.vote_average).toFixed(1) + '/10' : '',
-      (item.genres || []).map(g => g.name).join(' • '),
-      item.runtime ? item.runtime + ' دقيقة' :
-        item.episode_run_time && item.episode_run_time[0] ? item.episode_run_time[0] + ' دقيقة للحلقة' : ''
-    ].filter(Boolean).join(' | ');
-
-    $('overview').textContent = item.overview || 'لا يتوفر ملخص لهذا العمل حالياً.';
-    if (item.poster_path) $('poster').src = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
-    else $('poster').classList.add('hidden');
-
-    $('loading').classList.add('hidden');
-    $('content').classList.remove('hidden');
-
-    if (type === 'tv') {
-      $('seriesBox').classList.remove('hidden');
-      const seasons = (item.seasons || []).filter(s => s.season_number >= 0);
-      $('seasonBar').innerHTML = '';
-      if (seasons.length) {
-        seasons.forEach((season, index) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'season-btn' + (index === 0 ? ' active' : '');
-          button.textContent = season.name || `الموسم ${season.season_number}`;
-          button.addEventListener('click', () => {
-            document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('active'));
-            button.classList.add('active');
-            loadSeason(season.season_number);
-          });
-          $('seasonBar').appendChild(button);
-        });
-        const requested = Number(params.get('season') || params.get('s'));
-        const initial = seasons.find(s => s.season_number === requested) || seasons[0];
-        const selectedIndex = seasons.indexOf(initial);
-        [...$('seasonBar').children].forEach(b => b.classList.remove('active'));
-        if ($('seasonBar').children[selectedIndex]) $('seasonBar').children[selectedIndex].classList.add('active');
-        const requestedEpisode = Number(params.get("episode") || params.get("e") || 0);
-        await loadSeason(initial.season_number, requestedEpisode);
+    const categories = ["flatrate", "free", "ads", "rent", "buy"];
+    const categoryName = { flatrate: T.flatrate, free: T.free, ads: T.ads, rent: T.rent, buy: T.pbuy };
+    const safeLogo = p => p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : "";
+    const providerItems = (list, code) => {
+      const seen = new Set();
+      return (list || []).filter(p => {
+        const k = `${p.provider_id}-${p.provider_name}`;
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      }).map(p => `<span class="chip provider-chip">${safeLogo(p) ? `<img src="${esc(safeLogo(p))}" alt="" loading="lazy">` : ""}<span>${esc(p.provider_name)}</span></span>`).join("");
+    };
+    const renderRegion = (code, data) => {
+      const groups = categories.filter(k => data?.[k]?.length).map(k => `<div class="provider-group"><div class="tiny">${esc(categoryName[k] || k)}</div><div class="chips">${providerItems(data[k], code)}</div></div>`).join("");
+      if (!groups) return "";
+      return `<section class="provider-region"><h3>${esc(countryName(code))}</h3>${groups}${data.link ? `<a href="${esc(data.link)}" target="_blank" rel="noopener">${esc(T.plink)}</a>` : ""}</section>`;
+    };
+    const draw = () => {
+      const body = $("#pbody");
+      if (selected === "*") {
+        const html = codes.map(code => renderRegion(code, all[code])).filter(Boolean).join("");
+        body.innerHTML = html || `<div class="msg">${esc(T.pnone)}</div>`;
       } else {
-        $('seasonBar').innerHTML = '<div class="state">لا توجد مواسم مسجلة لهذا المسلسل.</div>';
+        const data = all[selected];
+        body.innerHTML = renderRegion(selected, data) || `<div class="msg">${esc(T.pnone)}</div>`;
       }
-    }
-
-    if (type === 'movie') await playConfiguredSource(null, null, name);
-    else {
-      // loadSeason يشغّل الحلقة المطلوبة تلقائياً، مع دعم روابط season/episode و s/e.
-    }
-
-    document.title = name + ' — CINEMIND_X';
-  } catch(e) {
-    fail(e.message || 'تعذر تحميل معلومات العمل.');
+    };
+    box.innerHTML = `<h2>${esc(T.ptitle)}</h2><div class="tiny">${esc(T.pnote)}</div>
+      <div class="row"><select id="reg" aria-label="${esc(T.country)}"><option value="*" ${selected === "*" ? "selected" : ""}>${esc(T.allCountries)}</option>${codes.map(code => `<option value="${esc(code)}" ${code === selected ? "selected" : ""}>${esc(countryName(code))}</option>`).join("")}</select></div>
+      <div id="pbody"></div><div class="tiny">${esc(T.attrib)}</div>`;
+    $("#reg").onchange = e => { selected = e.target.value; try { if (selected === "*") localStorage.removeItem("cm-reg"); else localStorage.setItem("cm-reg", selected); } catch {} draw(); };
+    draw();
+  } catch (error) {
+    box.innerHTML = `<h2>${esc(T.ptitle)}</h2><div class="msg">${esc(T.unavailable)}</div><div class="tiny">${esc(T.attrib)}</div>`;
+    console.warn("Provider availability error", error);
   }
 }
-
-start();
+async function loadSeason() {
+  const d = await getSeason(id, season);
+  $("#eps").innerHTML = d.episodes.map((x) =>
+    `<button data-e="${x.episode_number}" class="${x.episode_number === ep ? "on" : ""}">${x.episode_number}. ${esc(x.name)}</button>`).join("");
+}
+try {
+  if (!id && q.get("q")) id = await findId(type, q.get("q"), q.get("y"));
+  if (!id) throw new Error("nf");
+  const d = type === "tv" ? await getShow(id) : await getMovie(id);
+  const title = d.title || d.name;
+  document.title = title + " — CINEMIND_x";
+  $("#crumb").innerHTML = `<a href="./">${esc(T.back)}</a>`;
+  $("#info").innerHTML = `${d.poster_path ? `<img src="${poster(d.poster_path)}" alt="">` : ""}
+    <div><h1>${esc(title)}</h1>
+    <div class="meta">${d.vote_average ? "⭐ " + d.vote_average.toFixed(1) + " • " : ""}${(d.release_date || d.first_air_date || "").slice(0, 4)}${(d.genres || []).length ? " • " + esc(d.genres.map((g) => g.name).join("، ")) : ""}</div>
+    <p>${esc(d.overview)}</p></div>`;
+  await providers();
+  if (type === "tv") {
+    $("#tv").hidden = false;
+    $("#season").innerHTML = d.seasons.filter((s) => s.season_number > 0)
+      .map((s) => `<option value="${s.season_number}" ${s.season_number === season ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+    $("#season").onchange = async (e) => { season = +e.target.value; ep = 1; await loadSeason(); play(sources()); };
+    $("#eps").onclick = (e) => { const n = e.target.closest("button")?.dataset.e; if (!n) return; ep = +n; loadSeason(); play(sources()); };
+    await loadSeason();
+  }
+  let available = sources();
+  if (!available.length && type === "movie") {
+    const year = (d.release_date || "").slice(0, 4);
+    $("#note").textContent = T.archive;
+    const freeCopy = await findFreeArchiveMovie(title, year);
+    if (freeCopy) available = [freeCopy];
+    $("#note").textContent = "";
+  }
+  play(available);
+} catch (e) {
+  $("#player").innerHTML = `<div class="msg err">${esc(e.message === "nf" ? T.nf : T.err)}</div>`;
+}
 </script>
 </body>
 </html>
