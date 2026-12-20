@@ -1,5 +1,5 @@
 
- // CINEMIND_X — مشغل الفيديو الموحد
+// CINEMIND_X — مشغل الفيديو الموحد
 
 export function createPlayer(
   box,
@@ -47,6 +47,9 @@ export function createPlayer(
           frame.remove();
         } catch {}
       }
+
+      box.style.overflow = "";
+      box.style.position = "";
     }
   };
 
@@ -55,7 +58,7 @@ export function createPlayer(
     return player;
   }
 
-  // مصادر التضمين
+  // مصادر التضمين الخارجية
   if (source.type === "embed") {
     frame = document.createElement("iframe");
 
@@ -70,11 +73,18 @@ export function createPlayer(
     frame.referrerPolicy =
       "strict-origin-when-cross-origin";
 
+    // قص الجزء السفلي من صفحة المصدر
+    box.style.position = "relative";
+    box.style.overflow = "hidden";
+
     frame.style.cssText = `
       display:block;
+      position:absolute;
+      top:0;
+      left:0;
       width:100%;
-      height:100%;
-      min-height:190px;
+      height:calc(100% + 150px);
+      min-height:340px;
       border:0;
       background:#000;
     `;
