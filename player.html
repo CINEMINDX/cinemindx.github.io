@@ -1,106 +1,65 @@
-// CINEMIND_X — مشغّل معاينة/اختبار مصادر الفيديو (mp4 / hls / embed)
-const DEFAULT_TIMEOUT_MS = 20000;
 
-const MEDIA_ERRORS = {
-  1: "تم إلغاء تحميل الفيديو.",
-  2: "خطأ شبكة أثناء التحميل (الرابط منتهٍ أو محجوب).",
-  3: "الملف تالف أو بترميز غير مدعوم.",
-  4: "الرابط غير صالح أو الصيغة غير مدعومة أو الخادم يمنع التشغيل (CORS/Referer)."
-};
+export function createPlayer(box, source, onError = () => {}) {
+  let element = null;
+  let destroyed = false;
 
-let hlsLoader;
-function loadHls() {
-  if (window.Hls) return Promise.resolve(window.Hls);
-  if (!hlsLoader) {
-    hlsLoader = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
-      script.onload = () => (window.Hls ? resolve(window.Hls) : reject(new Error("تعذر تحميل HLS.js")));
-      script.onerror = () => { hlsLoader = null; reject(new Error("تعذر تحميل مكتبة HLS")); };
-      document.head.append(script);
-    });
+  box.innerHTML = "";
+
+  if (!source || !source.url) {
+    throw new Error("رابط المشاهدة غير موجود.");
   }
-  return hlsLoader;
-}
-
-// createPlayer(container, source, onError(code, message, source), onReady(source), { timeoutMs })
-export function createPlayer(container, source, onError = () => {}, onReady = () => {}, options = {}) {
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  let hls = null, timer = null, destroyed = false, settled = false;
-
-  container.replaceChildren();
-
-  const settle = () => { settled = true; clearTimeout(timer); };
-  const fail = (message) => { if (destroyed || settled) return; settle(); onError("source", message, source); };
-  const ready = () => { if (destroyed || settled) return; settle(); onReady(source); };
-
-  if (!source || !source.url) { fail("رابط المصدر غير موجود."); return { destroy() {} }; }
 
   if (source.type === "embed") {
-    const frame = document.createElement("iframe");
-    frame.src = source.url;
-    frame.title = source.label || "معاينة المصدر";
-    frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.style.cssText = "width:100%;height:100%;min-height:260px;border:0;background:#000";
-    frame.addEventListener("load", ready, { once: true });
-    frame.addEventListener("error", () => fail("تعذر تحميل إطار المصدر."));
-    container.append(frame);
-    return { destroy() { destroyed = true; clearTimeout(timer); frame.src = "about:blank"; frame.remove(); } };
-  }
+    element = document.createElement("iframe");
+    element.src = source.url;
+    element.title = "CINEMIND_X Video Player";
+    element.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    element.allowFullscreen = true;
+    element.referrerPolicy = "strict-origin-when-cross-origin";
+    element.style.cssText =
+      "width:100%;height:100%;min-height:190px;border:0;display:block;background:#000;";
+    box.appendChild(element);
 
-  if (source.type !== "mp4" && source.type !== "hls") {
-    fail("نوع المصدر غير مدعوم.");
-    return { destroy() {} };
-  }
-
-  const video = document.createElement("video");
-  video.controls = true;
-  video.playsInline = true;
-  video.preload = "metadata";
-  video.style.cssText = "width:100%;height:100%;min-height:260px;background:#000;object-fit:contain";
-  video.addEventListener("loadedmetadata", ready, { once: true });
-  video.addEventListener("error", () => fail(MEDIA_ERRORS[video.error && video.error.code] || "فشل تحميل الفيديو. تحقق من الرابط المباشر و CORS."));
-  container.append(video);
-
-  if (timeoutMs > 0) timer = setTimeout(() => fail(`انتهت المهلة (${Math.round(timeoutMs / 1000)} ثانية) دون أن يبدأ الفيديو بالتحميل.`), timeoutMs);
-
-  (async () => {
-    try {
-      if (source.type === "hls" || /\.m3u8(?:$|[?#])/i.test(source.url)) {
-        if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = source.url;
-          video.load();
-        } else {
-          const Hls = await loadHls();
-          if (destroyed) return;
-          if (!Hls.isSupported()) throw new Error("هذا المتصفح لا يدعم HLS.");
-          hls = new Hls({ enableWorker: true });
-          hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (data.fatal) fail("تعذر تشغيل بث HLS: " + (data.details || "خطأ غير معروف"));
-          });
-          hls.loadSource(source.url);
-          hls.attachMedia(video);
+    return {
+      destroy() {
+        destroyed = true;
+        if (element) {
+          element.src = "about:blank";
+          element.remove();
         }
-      } else {
-        video.src = source.url;
-        video.load();
       }
-    } catch (error) {
-      fail(error.message || "تعذر تشغيل المصدر.");
-    }
-  })();
+    };
+  }
 
-  return {
-    destroy() {
-      destroyed = true;
-      clearTimeout(timer);
-      if (hls) { try { hls.destroy(); } catch (_) {} }
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.remove();
-    }
-  };
+  if (source.type === "mp4" || source.type === "hls") {
+    element = document.createElement("video");
+    element.controls = true;
+    element.autoplay = true;
+    element.playsInline = true;
+    element.preload = "metadata";
+    element.style.cssText =
+      "width:100%;height:100%;min-height:190px;display:block;background:#000;";
+    element.src = source.url;
+
+    element.addEventListener("error", () => {
+      if (!destroyed) {
+        onError("VIDEO_ERROR", "تعذّر تحميل ملف الفيديو.", source);
+      }
+    });
+
+    box.appendChild(element);
+    element.play().catch(() => {});
+
+    return {
+      destroy() {
+        destroyed = true;
+        element.pause();
+        element.removeAttribute("src");
+        element.load();
+        element.remove();
+      }
+    };
+  }
+
+  throw new Error("نوع مصدر الفيديو غير مدعوم.");
 }
