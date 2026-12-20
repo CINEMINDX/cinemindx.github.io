@@ -51,7 +51,6 @@ function showState(head, detail='') {
 }
 function cleanupPlayer(){ if(currentPlayer){try{currentPlayer.destroy()}catch{} currentPlayer=null;} }
 function mergeSourceData(store){
-  // لا تسمح لكاش محلي فارغ أو قديم بإخفاء المصادر المنشورة في data/sources.json.
   let local = {};
   try { local = JSON.parse(localStorage.getItem('cinemind.sources.v1') || '{}') || {}; } catch {}
   const localItems = local.items && typeof local.items === 'object' ? local.items : local;
@@ -64,6 +63,21 @@ function listSources(store){
   const series = type === 'tv' && Array.isArray(store.items?.[`tv:${id}`]) ? store.items[`tv:${id}`] : [];
   return [...own, ...series].filter(s => s && ['mp4','hls','embed'].includes(s.type) && /^https:\/\//i.test(s.url || ''));
 }
+
+/* إضافة StreamNaro تلقائياً كخيار احتياطي للأفلام */
+function addStreamNaroFallback(sources){
+  if(type === 'movie' && !sources.some(s => s.id === 'streamnaro')){
+    sources.push({
+      id: 'streamnaro',
+      type: 'embed',
+      url: `https://streamnaro.online/movie/${id}`,
+      label: 'StreamNaro',
+      quality: 'Auto'
+    });
+  }
+  return sources;
+}
+
 function setStatus(text){ $('playerStatus').textContent = text; }
 function renderSources(){
   $('sources').innerHTML = currentSources.map((s,i)=>`<button type="button" data-source="${i}" class="${i===0?'active':''}">${esc(s.label || `مصدر ${i+1}`)}${s.quality?' · '+esc(s.quality):''} · ${s.type==='embed'?'تضمين':'مباشر'}</button>`).join('');
@@ -159,7 +173,9 @@ try{
   renderDetails(titleData);
   sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
   mergeSourceData(sourceStore);
-  currentSources=listSources(sourceStore);renderSources();startSource();
+  currentSources=addStreamNaroFallback(listSources(sourceStore));
+  renderSources();
+  startSource();
   if(type==='tv'){
     $('tvPanel').hidden=false;
     const seasons=(titleData.seasons||[]).filter(s=>s.season_number>0);
