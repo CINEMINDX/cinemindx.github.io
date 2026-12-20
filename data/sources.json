@@ -1,3 +1,13 @@
 {
-  "items": {}
+  "items": {
+    "movie:940009": [
+      {
+        "id": "streamnaro",
+        "type": "embed",
+        "url": "https://streamnaro.online/movie/940009",
+        "label": "StreamNaro",
+        "quality": "Auto"
+      }
+    ]
+  }
 }
