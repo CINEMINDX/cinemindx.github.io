@@ -3,10 +3,19 @@
   "items": {
     "movie:940009": [
       {
-        "id": "pixeldrain-direct",
+        "id": "playzy-raygunn",
         "type": "mp4",
-        "url": "https://pixeldrain.dev/api/file/negn6f",
-        "label": "PixelDrain Direct",
+        "url": "https://playzy.me/api/proxy-download?url=https%3A%2F%2Fpixeldrain.dev%2Fapi%2Ffile%2Fnegn6f&filename=Ray%20Gunn%201080p.mp4&kind=video",
+        "label": "Playzy 1080p",
+        "quality": "1080p"
+      }
+    ],
+    "movie:157336": [
+      {
+        "id": "playzy-interstellar",
+        "type": "mp4",
+        "url": "https://playzy.me/api/proxy-download?url=https%3A%2F%2Fpixeldrain.dev%2Fapi%2Ffile%2Fnegn6f&filename=Interstellar%201080p.mp4&kind=video",
+        "label": "Playzy 1080p",
         "quality": "1080p"
       }
     ]
