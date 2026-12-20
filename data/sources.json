@@ -1,3 +1,4 @@
+
 {
   "items": {
     "movie:940009": [
@@ -6,6 +7,13 @@
         "type": "embed",
         "url": "https://streamnaro.online/movie/940009",
         "label": "StreamNaro",
+        "quality": "Auto"
+      },
+      {
+        "id": "playzy-test",
+        "type": "embed",
+        "url": "https://playzy.me/?q=Ray+Gunn&type=movie&auto=1",
+        "label": "Playzy",
         "quality": "Auto"
       }
     ]
