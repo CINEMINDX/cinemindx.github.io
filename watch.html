@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090807">
 <title>CINEMIND_X | مشاهدة</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
@@ -21,8 +22,14 @@ color-scheme:dark;
 --muted:#a99b84;
 --line:#3a2c19
 }
+
 *{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth}
+
+html{
+background:var(--bg);
+scroll-behavior:smooth
+}
+
 body{
 margin:0;
 background:radial-gradient(ellipse at 50% -20%,#21180d 0,transparent 48%),var(--bg);
@@ -31,7 +38,9 @@ font-family:Cairo,Tahoma,sans-serif;
 min-height:100vh;
 padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)
 }
+
 a{color:var(--gold2);text-decoration:none}
+
 button,select{
 font:inherit;
 color:var(--text);
@@ -40,13 +49,18 @@ border:1px solid var(--line);
 border-radius:10px;
 padding:9px 13px
 }
+
 button{cursor:pointer}
+
 button:hover,select:focus{border-color:var(--gold)}
+
 button:focus-visible,a:focus-visible,select:focus-visible{
 outline:2px solid var(--gold);
 outline-offset:2px
 }
+
 .wrap{max-width:1050px;margin:auto}
+
 .top{
 display:flex;
 align-items:center;
@@ -56,6 +70,7 @@ padding:16px 0 13px;
 border-bottom:1px solid var(--line);
 margin-bottom:16px
 }
+
 .brand{
 font:800 1.35rem Cinzel,serif;
 letter-spacing:.09em;
@@ -63,7 +78,9 @@ background:linear-gradient(90deg,var(--gold2),#b47b24);
 color:transparent;
 background-clip:text
 }
+
 .back{font-size:.88rem}
+
 .player-card{
 background:#050403;
 border:1px solid var(--line);
@@ -71,6 +88,7 @@ border-radius:15px;
 overflow:hidden;
 box-shadow:0 14px 40px #0008
 }
+
 .player-head{
 display:flex;
 justify-content:space-between;
@@ -80,16 +98,21 @@ padding:10px 13px;
 background:#100d09;
 border-bottom:1px solid var(--line)
 }
+
 .player-head strong{color:var(--gold2);font-size:.94rem}
 .player-head span{color:var(--muted);font-size:.78rem}
+
 .player{
 aspect-ratio:16/9;
 min-height:190px;
 display:grid;
 place-items:center;
 background:#000;
-position:relative
+position:relative;
+overflow:hidden;
+overscroll-behavior:contain
 }
+
 .player video,.player iframe{
 width:100%;
 height:100%;
@@ -97,6 +120,7 @@ min-height:190px;
 border:0;
 background:#000
 }
+
 .state{
 max-width:600px;
 text-align:center;
@@ -104,35 +128,43 @@ padding:24px;
 color:var(--muted);
 line-height:1.9
 }
+
 .state b{
 display:block;
 color:var(--gold2);
 font-size:1rem;
 margin-bottom:5px
 }
+
 .state small{
 display:block;
 color:var(--muted);
 font-size:.78rem
 }
+
 .sources{
 display:flex;
 gap:8px;
 flex-wrap:wrap;
 padding:12px 0
 }
-.sources button.active,.episode.active,.season.active{
+
+.sources button.active,
+.episode.active,
+.season.active{
 background:linear-gradient(135deg,#f0d18a,#b98532);
 color:#171006;
 border-color:#e8c477;
 font-weight:800
 }
+
 .notice{
 color:var(--gold2);
 font-size:.84rem;
 min-height:1.4em;
 padding:0 2px
 }
+
 .details{
 display:grid;
 grid-template-columns:155px 1fr;
@@ -140,6 +172,7 @@ gap:18px;
 margin:18px 0 24px;
 align-items:start
 }
+
 .poster{
 width:100%;
 border:1px solid var(--line);
@@ -147,19 +180,23 @@ border-radius:12px;
 display:block;
 background:#16110d
 }
+
 .title{
 margin:0 0 7px;
 color:var(--gold2);
 font-size:clamp(1.25rem,3vw,1.8rem);
 line-height:1.45
 }
+
 .meta{color:var(--muted);font-size:.83rem;line-height:1.8}
+
 .overview{
 line-height:1.9;
 color:#ddd2bf;
 margin:10px 0 0;
 font-size:.92rem
 }
+
 .section{
 border:1px solid var(--line);
 border-radius:13px;
@@ -167,8 +204,19 @@ background:linear-gradient(145deg,#15110c,#0f0d0a);
 padding:14px;
 margin:14px 0 20px
 }
-.section h2{margin:0 0 7px;color:var(--gold2);font-size:1.05rem}
-.hint{font-size:.78rem;color:var(--muted);line-height:1.8}
+
+.section h2{
+margin:0 0 7px;
+color:var(--gold2);
+font-size:1.05rem
+}
+
+.hint{
+font-size:.78rem;
+color:var(--muted);
+line-height:1.8
+}
+
 .toolbar{
 display:flex;
 align-items:center;
@@ -176,12 +224,34 @@ gap:9px;
 flex-wrap:wrap;
 margin:12px 0
 }
+
 .toolbar select{min-width:190px;max-width:100%}
-.region{padding:12px 0;border-top:1px solid #302516}
-.region h3{font-size:.92rem;color:var(--gold2);margin:0 0 9px}
+
+.region{
+padding:12px 0;
+border-top:1px solid #302516
+}
+
+.region h3{
+font-size:.92rem;
+color:var(--gold2);
+margin:0 0 9px
+}
+
 .group{margin:9px 0}
-.group-label{font-size:.77rem;color:var(--muted);margin-bottom:6px}
-.chips{display:flex;gap:7px;flex-wrap:wrap}
+
+.group-label{
+font-size:.77rem;
+color:var(--muted);
+margin-bottom:6px
+}
+
+.chips{
+display:flex;
+gap:7px;
+flex-wrap:wrap
+}
+
 .chip{
 display:inline-flex;
 align-items:center;
@@ -192,16 +262,42 @@ padding:5px 10px;
 font-size:.82rem;
 background:#0d0b08
 }
-.chip img{width:22px;height:22px;object-fit:contain;border-radius:5px}
-.seasons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+.chip img{
+width:22px;
+height:22px;
+object-fit:contain;
+border-radius:5px
+}
+
+.seasons{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin:10px 0
+}
+
 .episodes{
 display:grid;
 grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
 gap:8px
 }
+
 .episode{text-align:start;line-height:1.5}
-.episode small{display:block;color:var(--muted);font-size:.72rem}
-.empty{padding:12px;text-align:center;color:var(--muted);font-size:.86rem}
+
+.episode small{
+display:block;
+color:var(--muted);
+font-size:.72rem
+}
+
+.empty{
+padding:12px;
+text-align:center;
+color:var(--muted);
+font-size:.86rem
+}
+
 .footer{
 padding:22px 0 30px;
 text-align:center;
@@ -210,6 +306,7 @@ font-size:.76rem;
 border-top:1px solid var(--line);
 margin-top:25px
 }
+
 @media(max-width:600px){
 body{padding-left:10px;padding-right:10px}
 .details{grid-template-columns:105px 1fr;gap:12px}
@@ -231,16 +328,19 @@ body{padding-left:10px;padding-right:10px}
 </header>
 
 <section class="player-card" aria-label="مشغل CINEMIND_X">
+
 <div class="player-head">
 <strong>مشغّل CINEMIND_X</strong>
 <span id="playerStatus">جارٍ تجهيز المشغّل…</span>
 </div>
+
 <div class="player" id="player">
 <div class="state">
 <b>جارٍ تحميل بيانات العمل</b>
 <small>يرجى الانتظار…</small>
 </div>
 </div>
+
 </section>
 
 <div class="sources" id="sources"></div>
@@ -258,14 +358,17 @@ body{padding-left:10px;padding-right:10px}
 <section class="section" id="availability" hidden>
 <h2>أماكن توفر العمل حول العالم</h2>
 <div class="hint">بيانات توفر المنصات الرسمية حسب الدولة. هذه ليست روابط بث داخل المشغل.</div>
+
 <div class="toolbar">
 <select id="regionSelect" aria-label="اختر الدولة">
 <option value="*">كل الدول المتاحة</option>
 </select>
 </div>
+
 <div id="providerResults">
 <div class="empty">جارٍ جلب بيانات التوفر…</div>
 </div>
+
 <div class="hint">بيانات التوفر من JustWatch عبر TMDB.</div>
 </section>
 
@@ -277,8 +380,14 @@ CINEMIND_X — السينما بعين مختلفة<br>
 </div>
 
 <script type="module">
+
 import {
-getMovie,getShow,getSeason,findId,poster,tmdb
+getMovie,
+getShow,
+getSeason,
+findId,
+poster,
+tmdb
 } from "./js/tmdb.js";
 
 import {SourceStore} from "./js/sources.js";
@@ -299,9 +408,11 @@ ch=>({
 );
 
 const params=new URLSearchParams(location.search);
+
 const type=params.get("type")==="tv"?"tv":"movie";
 
 let id=Number(params.get("id"))||0;
+
 let seasonNo=Math.max(1,Number(params.get("s"))||1);
 let episodeNo=Math.max(1,Number(params.get("e"))||1);
 
@@ -336,7 +447,10 @@ currentPlayer=null;
 }
 }
 
-/* مصادر التشغيل: المصادر المحفوظة + StreamNaro تلقائياً */
+/* ==========================================
+   CINEMIND_X — نظام مصادر الأفلام والمسلسلات
+========================================== */
+
 function listSources(){
 
 const key=type==="movie"
@@ -351,46 +465,98 @@ const series=type==="tv"
 
 const unique=new Map();
 
+/* المصادر المحفوظة */
+
 for(const source of [...own,...series]){
+
 if(
 source &&
 ["mp4","hls","embed"].includes(source.type) &&
 /^https:\/\//i.test(source.url||"")
 ){
+
 unique.set(source.url,source);
-}
+
 }
 
-/* إضافة StreamNaro تلقائياً لكل فيلم */
+}
+
+/* مصادر الأفلام — كما كانت */
+
 if(type==="movie"){
 
 const url=`https://streamnaro.online/movie/${id}`;
 
 if(!unique.has(url)){
+
 unique.set(url,{
 id:"streamnaro-auto",
 type:"embed",
-url:url,
+url,
 label:"StreamNaro",
 quality:"Auto"
 });
+
+}
+
+}
+
+/* مصادر المسلسلات — لكل حلقة */
+
+if(type==="tv"){
+
+const servers=[
+
+{
+id:"vidlink-tv",
+label:"VidLink",
+url:`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`
+},
+
+{
+id:"autoembed-tv",
+label:"AutoEmbed",
+url:`https://player.autoembed.app/embed/tv/${id}/${seasonNo}/${episodeNo}`
+}
+
+];
+
+for(const server of servers){
+
+if(!unique.has(server.url)){
+
+unique.set(server.url,{
+...server,
+type:"embed",
+quality:"Auto"
+});
+
+}
+
 }
 
 }
 
 return [...unique.values()];
+
 }
 
 function renderSources(){
 
 $("sources").innerHTML=currentSources.map((source,index)=>`
+
 <button type="button"
 data-source="${index}"
 class="${index===0?"active":""}">
+
 ${esc(source.label||`مصدر ${index+1}`)}
+
 ${source.quality?" · "+esc(source.quality):""}
+
 · ${source.type==="embed"?"تضمين":"مباشر"}
+
 </button>
+
 `).join("");
 
 }
@@ -400,25 +566,39 @@ function startSource(index=0){
 cleanupPlayer();
 
 if(!currentSources.length){
+
 setStatus("لا يوجد مصدر تشغيل");
+
 showState(
 "لا يوجد مصدر تشغيل لهذا العمل حالياً",
 "لم يتم العثور على رابط صالح."
 );
+
 $("sources").innerHTML="";
+
 return;
+
 }
 
 if(index>=currentSources.length){
+
 setStatus("تعذّر تشغيل المصادر");
-showState("لم يعمل أي مصدر","تحقق من صلاحية روابط الفيديو.");
+
+showState(
+"لم يعمل أي مصدر",
+"تحقق من صلاحية المصادر."
+);
+
 return;
+
 }
 
 const source=currentSources[index];
 
 [...$("sources").querySelectorAll("button")].forEach((button,i)=>{
+
 button.classList.toggle("active",i===index);
+
 });
 
 setStatus(`المصدر ${index+1} من ${currentSources.length}`);
@@ -426,16 +606,22 @@ setStatus(`المصدر ${index+1} من ${currentSources.length}`);
 try{
 
 currentPlayer=createPlayer(
+
 $("player"),
+
 source,
+
 (code,reason,failed)=>{
 
 $("notice").textContent=
 `تعذّر المصدر ${index+1}: ${reason||code}`;
 
 if(index+1<currentSources.length){
-setTimeout(()=>startSource(index+1),250);
+
+startSource(index+1);
+
 return;
+
 }
 
 setStatus("فشل التشغيل");
@@ -445,16 +631,8 @@ showState(
 reason||"تحقق من الرابط أو صلاحية المصدر."
 );
 
-const link=document.createElement("a");
-
-link.href=failed?.url||source.url;
-link.target="_blank";
-link.rel="noopener";
-link.textContent="فتح المصدر خارج الموقع ↗";
-
-$("player").querySelector(".state")?.appendChild(link);
-
 }
+
 );
 
 $("notice").textContent="";
@@ -465,19 +643,39 @@ $("notice").textContent=
 error.message||"حدث خطأ في المشغل";
 
 if(index+1<currentSources.length){
+
 startSource(index+1);
+
 }else{
-showState("حدث خطأ أثناء التشغيل",error.message);
-}
+
+showState(
+"حدث خطأ أثناء التشغيل",
+error.message
+);
 
 }
 
 }
+
+}
+
+/* اختيار المصدر */
 
 $("sources").addEventListener("click",event=>{
+
 const button=event.target.closest("button[data-source]");
-if(button)startSource(Number(button.dataset.source));
+
+if(button){
+
+startSource(Number(button.dataset.source));
+
+}
+
 });
+
+/* ==========================================
+   بيانات العمل
+========================================== */
 
 function renderDetails(data){
 
@@ -495,6 +693,7 @@ const genres=(data.genres||[])
 $("details").hidden=false;
 
 $("details").innerHTML=`
+
 ${data.poster_path
 ?`<img class="poster"
 src="${esc(poster(data.poster_path,"w342"))}"
@@ -502,27 +701,45 @@ alt="بوستر ${esc(name)}"
 loading="lazy">`
 :"<div></div>"
 }
+
 <div>
+
 <h1 class="title">${esc(name)}</h1>
+
 <div class="meta">
-${data.vote_average?`⭐ ${Number(data.vote_average).toFixed(1)} · `:""}
+
+${data.vote_average
+?`⭐ ${Number(data.vote_average).toFixed(1)} · `
+:""}
+
 ${esc(year)}
+
 ${genres?" · "+esc(genres):""}
+
 </div>
+
 <p class="overview">
 ${esc(data.overview||"لا يتوفر وصف لهذا العمل حالياً.")}
 </p>
+
 </div>
+
 `;
 
 }
 
+/* ==========================================
+   أماكن التوفر الرسمية
+========================================== */
+
 function regionName(code,names,fallback){
+
 try{
 return names.of(code)||fallback[code]||code;
 }catch{
 return fallback[code]||code;
 }
+
 }
 
 function renderProviders(){
@@ -531,16 +748,21 @@ const select=$("regionSelect");
 const out=$("providerResults");
 
 const codes=Object.keys(regions).filter(code=>
+
 regions[code]&&
 ["flatrate","free","ads","rent","buy"].some(
 k=>regions[code][k]?.length
 )
+
 );
 
 if(!codes.length){
+
 out.innerHTML=
 '<div class="empty">لا توجد بيانات توفر مسجلة لهذا العمل.</div>';
+
 return;
+
 }
 
 const fallback={};
@@ -579,11 +801,13 @@ const categories=[
 const renderRegion=code=>{
 
 const data=regions[code];
+
 if(!data)return "";
 
 const groups=categories.map(([key,label])=>{
 
 const items=data[key]||[];
+
 if(!items.length)return "";
 
 const unique=[
@@ -591,20 +815,31 @@ const unique=[
 ];
 
 return `
+
 <div class="group">
+
 <div class="group-label">${label}</div>
+
 <div class="chips">
+
 ${unique.map(p=>`
+
 <span class="chip">
+
 ${p.logo_path
 ?`<img src="https://image.tmdb.org/t/p/w92${esc(p.logo_path)}" alt="" loading="lazy">`
 :""
 }
+
 ${esc(p.provider_name)}
+
 </span>
+
 `).join("")}
+
 </div>
 </div>
+
 `;
 
 }).join("");
@@ -612,41 +847,57 @@ ${esc(p.provider_name)}
 if(!groups)return "";
 
 return `
+
 <div class="region">
+
 <h3>${esc(regionName(code,names,fallback))}</h3>
+
 ${groups}
+
 ${data.link
 ?`<a href="${esc(data.link)}" target="_blank" rel="noopener">عرض خيارات المشاهدة الرسمية ↗</a>`
 :""
 }
+
 </div>
+
 `;
 
 };
 
 const draw=()=>{
+
 const html=selectedRegion==="*"
 ?codes.map(renderRegion).join("")
 :renderRegion(selectedRegion);
 
 out.innerHTML=html||
 '<div class="empty">لا توجد منصات مسجلة لهذه الدولة.</div>';
+
 };
 
 select.onchange=()=>{
+
 selectedRegion=select.value;
+
 try{
 localStorage.setItem("cm-reg",selectedRegion);
 }catch{}
+
 draw();
+
 };
 
 try{
+
 const saved=localStorage.getItem("cm-reg");
+
 if(saved&&(saved==="*"||codes.includes(saved))){
 selectedRegion=saved;
 }
+
 select.value=selectedRegion;
+
 }catch{}
 
 draw();
@@ -680,23 +931,41 @@ $("providerResults").innerHTML=
 
 }
 
+/* ==========================================
+   تحميل الموسم والحلقات
+========================================== */
+
 async function loadSeason(){
 
 const data=await getSeason(id,seasonNo);
+
 const episodes=data.episodes||[];
 
 $("episodes").innerHTML=episodes.length
+
 ?episodes.map(item=>`
+
 <button type="button"
 class="episode ${item.episode_number===episodeNo?"active":""}"
 data-episode="${item.episode_number}">
+
 ${item.episode_number}. ${esc(item.name||`الحلقة ${item.episode_number}`)}
-<small>${esc((item.air_date||"").slice(0,4))}</small>
+
+<small>
+${esc((item.air_date||"").slice(0,4))}
+</small>
+
 </button>
+
 `).join("")
+
 :'<div class="empty">لا توجد حلقات مسجلة لهذا الموسم.</div>';
 
 }
+
+/* ==========================================
+   تغيير الحلقة
+========================================== */
 
 async function changeEpisode(number){
 
@@ -711,7 +980,8 @@ history.replaceState(
 currentSources=listSources();
 
 renderSources();
-startSource();
+
+startSource(0);
 
 await loadSeason();
 
@@ -722,10 +992,16 @@ $("episodes").addEventListener("click",async event=>{
 const button=event.target.closest("button[data-episode]");
 
 if(button){
+
 await changeEpisode(Number(button.dataset.episode));
+
 }
 
 });
+
+/* ==========================================
+   تغيير الموسم
+========================================== */
 
 async function changeSeason(number){
 
@@ -733,10 +1009,12 @@ seasonNo=number;
 episodeNo=1;
 
 [...$("seasons").querySelectorAll("button")].forEach(button=>
+
 button.classList.toggle(
 "active",
 Number(button.dataset.season)===seasonNo
 )
+
 );
 
 history.replaceState(
@@ -750,7 +1028,8 @@ await loadSeason();
 currentSources=listSources();
 
 renderSources();
-startSource();
+
+startSource(0);
 
 }
 
@@ -759,19 +1038,29 @@ $("seasons").addEventListener("click",async event=>{
 const button=event.target.closest("button[data-season]");
 
 if(button){
+
 await changeSeason(Number(button.dataset.season));
+
 }
 
 });
 
+/* ==========================================
+   تشغيل الموقع
+========================================== */
+
 async function initialize(){
 
 if(!id&&params.get("q")){
+
 id=await findId(type,params.get("q"),params.get("y"));
+
 }
 
 if(!id){
+
 throw new Error("لم يتم تحديد رقم الفيلم أو المسلسل.");
+
 }
 
 titleData=type==="tv"
@@ -780,12 +1069,19 @@ titleData=type==="tv"
 
 renderDetails(titleData);
 
+/* تحميل المصادر */
+
 sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
+
+/* تجهيز مصادر العمل */
 
 currentSources=listSources();
 
 renderSources();
-startSource();
+
+startSource(0);
+
+/* إعداد المسلسلات */
 
 if(type==="tv"){
 
@@ -795,20 +1091,28 @@ const seasons=(titleData.seasons||[])
 .filter(s=>s.season_number>0);
 
 $("seasons").innerHTML=seasons.map(s=>`
+
 <button type="button"
 data-season="${s.season_number}"
 class="season ${s.season_number===seasonNo?"active":""}">
+
 ${esc(s.name||`الموسم ${s.season_number}`)}
+
 </button>
+
 `).join("");
 
 await loadSeason();
 
 }
 
+/* أماكن التوفر */
+
 loadAvailability();
 
 }
+
+/* بدء التحميل */
 
 initialize().catch(error=>{
 
