@@ -1,17 +1,20 @@
 
 // CINEMIND_X — مشغل الفيديو الموحد
 
-export function createPlayer(
-  box,
-  source,
-  onError = () => {}
-) {
+export function createPlayer(box, source, onError = () => {}) {
   let destroyed = false;
   let hls = null;
   let media = null;
   let frame = null;
 
   box.innerHTML = "";
+
+  const oldStyles = {
+    position: box.style.position,
+    overflow: box.style.overflow,
+    overscrollBehavior: box.style.overscrollBehavior,
+    touchAction: box.style.touchAction
+  };
 
   const fail = (reason) => {
     if (!destroyed) {
@@ -37,6 +40,7 @@ export function createPlayer(
           media.pause();
           media.removeAttribute("src");
           media.load();
+          media.remove();
         } catch {}
       }
 
@@ -47,8 +51,10 @@ export function createPlayer(
         } catch {}
       }
 
-      box.style.overflow = "";
-      box.style.position = "";
+      box.style.position = oldStyles.position;
+      box.style.overflow = oldStyles.overflow;
+      box.style.overscrollBehavior = oldStyles.overscrollBehavior;
+      box.style.touchAction = oldStyles.touchAction;
     }
   };
 
@@ -57,8 +63,15 @@ export function createPlayer(
     return player;
   }
 
-  // مصادر التضمين الخارجية
+  // مشغل المواقع الخارجية مثل StreamNaro و LookMovie
   if (source.type === "embed") {
+    box.style.position = "relative";
+    box.style.overflow = "hidden";
+    box.style.overscrollBehavior = "none";
+    box.style.touchAction = "auto";
+
+    box.style.width = "100%";
+
     frame = document.createElement("iframe");
 
     frame.src = source.url;
@@ -69,28 +82,24 @@ export function createPlayer(
 
     frame.allowFullscreen = true;
 
-    frame.referrerPolicy =
-      "strict-origin-when-cross-origin";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
 
-    // تعطيل التمرير داخل الإطار قدر الإمكان
     frame.setAttribute("scrolling", "no");
-
-    box.style.position = "relative";
-    box.style.overflow = "hidden";
-    box.style.overscrollBehavior = "none";
-    box.style.touchAction = "pan-x";
+    frame.setAttribute("frameborder", "0");
 
     frame.style.cssText = `
-      display:block;
-      position:absolute;
-      top:0;
-      left:0;
-      width:100%;
-      height:calc(100% + 150px);
-      min-height:340px;
-      border:0;
-      background:#000;
-      overscroll-behavior:none;
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      background: #000;
+      overflow: hidden;
     `;
 
     box.appendChild(frame);
@@ -98,11 +107,8 @@ export function createPlayer(
     return player;
   }
 
-  // ملفات MP4 و HLS
-  if (
-    source.type === "mp4" ||
-    source.type === "hls"
-  ) {
+  // تشغيل ملفات MP4 و HLS
+  if (source.type === "mp4" || source.type === "hls") {
     media = document.createElement("video");
 
     media.controls = true;
@@ -110,11 +116,11 @@ export function createPlayer(
     media.preload = "metadata";
 
     media.style.cssText = `
-      display:block;
-      width:100%;
-      height:100%;
-      min-height:190px;
-      background:#000;
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 190px;
+      background: #000;
     `;
 
     box.appendChild(media);
@@ -138,19 +144,14 @@ export function createPlayer(
     if (source.type === "mp4") {
       media.src = source.url;
       media.load();
-
       return player;
     }
 
-    // HLS
     if (
-      media.canPlayType(
-        "application/vnd.apple.mpegurl"
-      )
+      media.canPlayType("application/vnd.apple.mpegurl")
     ) {
       media.src = source.url;
       media.load();
-
       return player;
     }
 
