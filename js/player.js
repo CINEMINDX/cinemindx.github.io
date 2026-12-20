@@ -29,7 +29,6 @@ export function createPlayer(
         try {
           hls.destroy();
         } catch {}
-
         hls = null;
       }
 
@@ -73,9 +72,13 @@ export function createPlayer(
     frame.referrerPolicy =
       "strict-origin-when-cross-origin";
 
-    // قص الجزء السفلي من صفحة المصدر
+    // تعطيل التمرير داخل الإطار قدر الإمكان
+    frame.setAttribute("scrolling", "no");
+
     box.style.position = "relative";
     box.style.overflow = "hidden";
+    box.style.overscrollBehavior = "none";
+    box.style.touchAction = "pan-x";
 
     frame.style.cssText = `
       display:block;
@@ -87,12 +90,10 @@ export function createPlayer(
       min-height:340px;
       border:0;
       background:#000;
+      overscroll-behavior:none;
     `;
 
     box.appendChild(frame);
-
-    // لا يمكن ضمان اكتشاف أخطاء الفيديو داخل iframe
-    // لأن محتواه قد يكون من نطاق خارجي.
 
     return player;
   }
