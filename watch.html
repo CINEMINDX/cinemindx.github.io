@@ -368,8 +368,7 @@ const series=type==="tv"
 ?sourceStore?.list(`tv:${id}`)||[]
 :[];
 
-/* جمع المصادر اليدوية ومنع التكرار */
-const manualMap=new Map();
+const unique=new Map();
 
 for(const source of [...own,...series]){
 if(
@@ -377,37 +376,35 @@ source &&
 ["mp4","hls","embed"].includes(source.type) &&
 /^https:\/\//i.test(source.url||"")
 ){
-manualMap.set(source.url,source);
+unique.set(source.url,source);
 }
 }
 
-const manual=[...manualMap.values()];
-
-/* VidLink Auto */
-const automatic=[{
+/* CINEMIND_X Server 1 - VidLink */
+const ordered=[{
 id:"vidlink-auto",
 type:"embed",
 url:type==="movie"
 ?`https://vidlink.pro/movie/${id}`
 :`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,
-label:"VidLink Auto",
+label:"CINEMIND_X Server 1",
 quality:"Auto"
 }];
 
-/* StreamNaro للأفلام */
+/* CINEMIND_X Server 2 - StreamNaro */
 if(type==="movie"){
-automatic.push({
+ordered.push({
 id:"streamnaro-auto",
 type:"embed",
 url:`https://streamnaro.online/movie/${id}`,
-label:"StreamNaro",
+label:"CINEMIND_X Server 2",
 quality:"Auto"
 });
 }
 
 /* AutoEmbed للمسلسلات */
 if(type==="tv"){
-automatic.push({
+ordered.push({
 id:"autoembed-tv",
 type:"embed",
 url:`https://player.autoembed.app/embed/tv/${id}/${seasonNo}/${episodeNo}`,
@@ -416,21 +413,16 @@ quality:"Auto"
 });
 }
 
-/* تسمية المصادر اليدوية */
-const cinemindServers=manual.map((source,index)=>({
-...source,
-id:`cinemind-server-${index+1}`,
-label:index===0
-?"CINEMIND_X Server 1"
-:index===1
-?"CINEMIND_X Server 2"
-:(source.label||`مصدر إضافي ${index+1}`),
-quality:source.quality||"Auto"
-}));
+/* المصادر اليدوية الإضافية */
+for(const source of ordered){
+unique.set(source.url,source);
+}
 
 return [
-...automatic,
-...cinemindServers
+...ordered,
+...[...unique.values()].filter(
+source=>!ordered.some(item=>item.url===source.url)
+)
 ];
 
 }
