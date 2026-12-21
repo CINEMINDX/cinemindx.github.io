@@ -368,21 +368,23 @@ const series=type==="tv"
 ?sourceStore?.list(`tv:${id}`)||[]
 :[];
 
-const unique=new Map();
+/* جمع المصادر اليدوية ومنع التكرار */
+const manualMap=new Map();
 
-/* المصادر اليدوية المحفوظة */
 for(const source of [...own,...series]){
 if(
 source &&
 ["mp4","hls","embed"].includes(source.type) &&
 /^https:\/\//i.test(source.url||"")
 ){
-unique.set(source.url,source);
+manualMap.set(source.url,source);
 }
 }
 
-/* VidLink أول سيرفر */
-const ordered=[{
+const manual=[...manualMap.values()];
+
+/* VidLink Auto */
+const automatic=[{
 id:"vidlink-auto",
 type:"embed",
 url:type==="movie"
@@ -392,9 +394,9 @@ label:"VidLink Auto",
 quality:"Auto"
 }];
 
-/* StreamNaro احتياط للأفلام */
+/* StreamNaro للأفلام */
 if(type==="movie"){
-ordered.push({
+automatic.push({
 id:"streamnaro-auto",
 type:"embed",
 url:`https://streamnaro.online/movie/${id}`,
@@ -403,9 +405,9 @@ quality:"Auto"
 });
 }
 
-/* AutoEmbed احتياط للمسلسلات */
+/* AutoEmbed للمسلسلات */
 if(type==="tv"){
-ordered.push({
+automatic.push({
 id:"autoembed-tv",
 type:"embed",
 url:`https://player.autoembed.app/embed/tv/${id}/${seasonNo}/${episodeNo}`,
@@ -414,16 +416,21 @@ quality:"Auto"
 });
 }
 
-/* المصادر التلقائية أولاً ثم اليدوية */
-for(const source of ordered){
-unique.set(source.url,source);
-}
+/* تسمية المصادر اليدوية */
+const cinemindServers=manual.map((source,index)=>({
+...source,
+id:`cinemind-server-${index+1}`,
+label:index===0
+?"CINEMIND_X Server 1"
+:index===1
+?"CINEMIND_X Server 2"
+:(source.label||`مصدر إضافي ${index+1}`),
+quality:source.quality||"Auto"
+}));
 
 return [
-...ordered,
-...[...unique.values()].filter(
-source=>!ordered.some(item=>item.url===source.url)
-)
+...automatic,
+...cinemindServers
 ];
 
 }
