@@ -220,6 +220,9 @@ let regions={};
 let selectedRegion="*";
 let sourceStore=null;
 
+/* معرفات CEE المحمّلة من الملف الخارجي */
+let ceeItems={};
+
 const ui=CONFIG.ui||"ar";
 
 document.documentElement.lang=ui;
@@ -242,6 +245,60 @@ if(currentPlayer){
 try{currentPlayer.destroy()}catch{}
 currentPlayer=null;
 }
+}
+
+/* ==========================================
+   تحميل معرفات CEE
+========================================== */
+
+async function loadCEE(){
+
+try{
+
+const response=await fetch("./data/cee-sources.json",{
+cache:"no-store"
+});
+
+if(!response.ok){
+throw new Error("ملف CEE غير موجود");
+}
+
+const json=await response.json();
+
+if(json?.items && typeof json.items==="object"){
+ceeItems=json.items;
+}else{
+ceeItems={};
+}
+
+console.log("CEE IDs loaded:",Object.keys(ceeItems).length);
+
+}catch(error){
+
+console.warn("CEE sources unavailable:",error);
+ceeItems={};
+
+}
+
+}
+
+/* استخراج معرف CEE */
+function getCEEId(){
+
+const exactKey=type==="tv"
+?`tv:${id}:${seasonNo}:${episodeNo}`
+:`movie:${id}`;
+
+const baseKey=`${type}:${id}`;
+
+const value=ceeItems[exactKey]??ceeItems[baseKey];
+
+if(value && typeof value==="object"){
+return String(value.id||value.videoId||"").trim();
+}
+
+return String(value||"").trim();
+
 }
 
 /* ==========================================
@@ -272,7 +329,7 @@ unique.set(source.url,source);
 }
 }
 
-/* Server 1 - VidLink يبقى كما هو */
+/* Server 1 - VidLink */
 const ordered=[{
 id:"vidlink-auto",
 type:"embed",
@@ -283,27 +340,22 @@ label:"CINEMIND_X Server 1",
 quality:"Auto"
 }];
 
-/* معرفات CEE حسب TMDB ID */
-const CEE_IDS={
-"movie:278":"799",
-"movie:157336":"15527",
-"movie:872585":"1065008"
-};
-
 /* Server 2 - CEE */
-const ceeId=CEE_IDS[`${type}:${id}`];
+const ceeId=getCEEId();
 
 if(ceeId){
+
 ordered.push({
 id:"cee-server",
 type:"embed",
-url:`https://cee.buzz/video/ar/${ceeId}?show=true`,
+url:`https://cee.buzz/video/ar/${encodeURIComponent(ceeId)}?show=true`,
 label:"CINEMIND_X Server 2",
 quality:"Auto"
 });
+
 }
 
-/* الاحتفاظ بالمصادر اليدوية */
+/* المصادر اليدوية */
 for(const source of ordered){
 unique.set(source.url,source);
 }
@@ -362,6 +414,7 @@ currentPlayer=createPlayer(
 $("player"),
 source,
 (code,reason,failed)=>{
+
 $("notice").textContent=
 `تعذّر المصدر ${index+1}: ${reason||code}`;
 
@@ -372,6 +425,7 @@ return;
 
 setStatus("فشل التشغيل");
 showState("تعذّر تشغيل المصدر",reason||"تحقق من الرابط أو صلاحية المصدر.");
+
 }
 );
 
@@ -656,14 +710,20 @@ if(!id){
 throw new Error("لم يتم تحديد رقم الفيلم أو المسلسل.");
 }
 
+/* تحميل بيانات TMDB وملف CEE */
 titleData=type==="tv"
 ?await getShow(id)
 :await getMovie(id);
 
 renderDetails(titleData);
 
+/* تحميل معرفات CEE */
+await loadCEE();
+
+/* تحميل المصادر اليدوية */
 sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
 
+/* تجهيز السيرفرات */
 currentSources=listSources();
 renderSources();
 startSource(0);
