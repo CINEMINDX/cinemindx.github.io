@@ -272,7 +272,7 @@ unique.set(source.url,source);
 }
 }
 
-/* Server 1 - VidLink */
+/* Server 1 - VidLink يبقى كما هو */
 const ordered=[{
 id:"vidlink-auto",
 type:"embed",
@@ -283,16 +283,27 @@ label:"CINEMIND_X Server 1",
 quality:"Auto"
 }];
 
+/* معرفات CEE حسب TMDB ID */
+const CEE_IDS={
+"movie:278":"799",
+"movie:157336":"15527",
+"movie:872585":"1065008"
+};
+
 /* Server 2 - CEE */
+const ceeId=CEE_IDS[`${type}:${id}`];
+
+if(ceeId){
 ordered.push({
 id:"cee-server",
 type:"embed",
-url:"https://cee.buzz/video/ar/1065008?show=true",
+url:`https://cee.buzz/video/ar/${ceeId}?show=true`,
 label:"CINEMIND_X Server 2",
 quality:"Auto"
 });
+}
 
-/* المصادر اليدوية المحفوظة */
+/* الاحتفاظ بالمصادر اليدوية */
 for(const source of ordered){
 unique.set(source.url,source);
 }
