@@ -42,6 +42,7 @@ button:hover,select:focus{border-color:var(--gold)}
 button:focus-visible,a:focus-visible,select:focus-visible{
 outline:2px solid var(--gold);outline-offset:2px
 }
+button:disabled{opacity:.65;cursor:not-allowed}
 .wrap{max-width:1050px;margin:auto}
 .top{
 display:flex;align-items:center;justify-content:space-between;
@@ -81,6 +82,7 @@ width:100%;height:100%;min-height:190px;border:0;background:#000
 background:linear-gradient(135deg,#f0d18a,#b98532);
 color:#171006;border-color:#e8c477;font-weight:800
 }
+.sources button.unavailable{border-style:dashed;color:var(--muted)}
 .notice{color:var(--gold2);font-size:.84rem;min-height:1.4em;padding:0 2px}
 .details{
 display:grid;grid-template-columns:155px 1fr;gap:18px;
@@ -220,7 +222,6 @@ let regions={};
 let selectedRegion="*";
 let sourceStore=null;
 
-/* معرفات CEE المحمّلة من الملف الخارجي */
 let ceeItems={};
 
 const ui=CONFIG.ui||"ar";
@@ -283,6 +284,7 @@ ceeItems={};
 }
 
 /* استخراج معرف CEE */
+
 function getCEEId(){
 
 const exactKey=type==="tv"
@@ -329,35 +331,40 @@ unique.set(source.url,source);
 }
 }
 
-/* Server 1 - VidLink */
+/* Server 1 - Villink */
+
 const ordered=[{
 id:"vidlink-auto",
 type:"embed",
 url:type==="movie"
 ?`https://vidlink.pro/movie/${id}`
 :`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,
-label:"CINEMIND_X Server 1",
+label:"Server 1 · Villink",
 quality:"Auto"
 }];
 
-/* Server 2 - CEE */
-const ceeId=getCEEId();
+/* Server 2 - CEE
+   يظهر دائماً حتى لو لم يتوفر المعرف */
 
-if(ceeId){
+const ceeId=getCEEId();
 
 ordered.push({
 id:"cee-server",
 type:"embed",
-url:`https://cee.buzz/video/ar/${encodeURIComponent(ceeId)}?show=true`,
-label:"CINEMIND_X Server 2",
-quality:"Auto"
+url:ceeId
+?`https://cee.buzz/video/ar/${encodeURIComponent(ceeId)}?show=true`
+:"",
+label:"Server 2 · CEE",
+quality:ceeId?"Auto":"غير متوفر",
+unavailable:!ceeId
 });
 
-}
+/* إضافة المصادر اليدوية */
 
-/* المصادر اليدوية */
 for(const source of ordered){
+if(source.url){
 unique.set(source.url,source);
+}
 }
 
 return [
@@ -369,19 +376,27 @@ source=>!ordered.some(item=>item.url===source.url)
 
 }
 
+/* ==========================================
+   عرض أزرار السيرفرات
+========================================== */
+
 function renderSources(){
 
 $("sources").innerHTML=currentSources.map((source,index)=>`
 <button type="button"
 data-source="${index}"
-class="${index===0?"active":""}">
+class="${index===0?"active":""} ${source.unavailable?"unavailable":""}">
 ${esc(source.label||`مصدر ${index+1}`)}
 ${source.quality?" · "+esc(source.quality):""}
-· ${source.type==="embed"?"تضمين":"مباشر"}
+${source.unavailable?" · غير متاح":" · "+(source.type==="embed"?"تضمين":"مباشر")}
 </button>
 `).join("");
 
 }
+
+/* ==========================================
+   تشغيل السيرفر
+========================================== */
 
 function startSource(index=0){
 
@@ -401,6 +416,30 @@ return;
 }
 
 const source=currentSources[index];
+
+/* معالجة CEE عندما لا يتوفر معرّف */
+
+if(source.unavailable || !source.url){
+
+setStatus("CEE غير متوفر");
+
+showState(
+"معرّف CEE غير متوفر",
+"لم تتم إضافة معرّف هذا الفيلم أو الحلقة في ملف cee-sources.json."
+);
+
+$("notice").textContent=
+"أضف معرّف CEE لهذا العمل حتى تتمكن من تشغيله.";
+
+[...$("sources").querySelectorAll("button")].forEach((button,i)=>{
+button.classList.toggle("active",i===index);
+});
+
+return;
+
+}
+
+/* تحديد السيرفر النشط */
 
 [...$("sources").querySelectorAll("button")].forEach((button,i)=>{
 button.classList.toggle("active",i===index);
@@ -424,7 +463,11 @@ return;
 }
 
 setStatus("فشل التشغيل");
-showState("تعذّر تشغيل المصدر",reason||"تحقق من الرابط أو صلاحية المصدر.");
+
+showState(
+"تعذّر تشغيل المصدر",
+reason||"تحقق من الرابط أو صلاحية المصدر."
+);
 
 }
 );
@@ -445,16 +488,26 @@ showState("حدث خطأ أثناء التشغيل",error.message);
 
 }
 
+/* النقر على السيرفرات */
+
 $("sources").addEventListener("click",event=>{
+
 const button=event.target.closest("button[data-source]");
-if(button)startSource(Number(button.dataset.source));
+
+if(button){
+startSource(Number(button.dataset.source));
+}
+
 });
 
-/* بيانات الفيلم والمسلسل */
+/* ==========================================
+   بيانات الفيلم والمسلسل
+========================================== */
 
 function renderDetails(data){
 
 const name=data.title||data.name||"بدون عنوان";
+
 document.title=`${name} — CINEMIND_X`;
 
 const year=(data.release_date||data.first_air_date||"").slice(0,4);
@@ -482,7 +535,9 @@ ${genres?" · "+esc(genres):""}
 
 }
 
-/* أماكن التوفر */
+/* ==========================================
+   أماكن التوفر
+========================================== */
 
 function regionName(code,names,fallback){
 try{return names.of(code)||fallback[code]||code}
@@ -538,11 +593,13 @@ const categories=[
 const renderRegion=code=>{
 
 const data=regions[code];
+
 if(!data)return "";
 
 const groups=categories.map(([key,label])=>{
 
 const items=data[key]||[];
+
 if(!items.length)return "";
 
 const unique=[
@@ -578,23 +635,35 @@ ${data.link?`<a href="${esc(data.link)}" target="_blank" rel="noopener">عرض �
 };
 
 const draw=()=>{
+
 const html=selectedRegion==="*"
 ?codes.map(renderRegion).join("")
 :renderRegion(selectedRegion);
 
 out.innerHTML=html||'<div class="empty">لا توجد منصات مسجلة لهذه الدولة.</div>';
+
 };
 
 select.onchange=()=>{
+
 selectedRegion=select.value;
+
 try{localStorage.setItem("cm-reg",selectedRegion)}catch{}
+
 draw();
+
 };
 
 try{
+
 const saved=localStorage.getItem("cm-reg");
-if(saved&&(saved==="*"||codes.includes(saved)))selectedRegion=saved;
+
+if(saved&&(saved==="*"||codes.includes(saved))){
+selectedRegion=saved;
+}
+
 select.value=selectedRegion;
+
 }catch{}
 
 draw();
@@ -614,6 +683,7 @@ const path=type==="tv"
 const result=await tmdb(path,{language:"en-US"});
 
 regions=result.results||{};
+
 renderProviders();
 
 }catch(error){
@@ -627,11 +697,14 @@ $("providerResults").innerHTML=
 
 }
 
-/* المواسم والحلقات */
+/* ==========================================
+   المواسم والحلقات
+========================================== */
 
 async function loadSeason(){
 
 const data=await getSeason(id,seasonNo);
+
 const episodes=data.episodes||[];
 
 $("episodes").innerHTML=episodes.length
@@ -658,7 +731,9 @@ history.replaceState(
 );
 
 currentSources=listSources();
+
 renderSources();
+
 startSource(0);
 
 await loadSeason();
@@ -666,13 +741,19 @@ await loadSeason();
 }
 
 $("episodes").addEventListener("click",async event=>{
+
 const button=event.target.closest("button[data-episode]");
-if(button)await changeEpisode(Number(button.dataset.episode));
+
+if(button){
+await changeEpisode(Number(button.dataset.episode));
+}
+
 });
 
 async function changeSeason(number){
 
 seasonNo=number;
+
 episodeNo=1;
 
 [...$("seasons").querySelectorAll("button")].forEach(button=>
@@ -688,17 +769,26 @@ history.replaceState(
 await loadSeason();
 
 currentSources=listSources();
+
 renderSources();
+
 startSource(0);
 
 }
 
 $("seasons").addEventListener("click",async event=>{
+
 const button=event.target.closest("button[data-season]");
-if(button)await changeSeason(Number(button.dataset.season));
+
+if(button){
+await changeSeason(Number(button.dataset.season));
+}
+
 });
 
-/* تشغيل الموقع */
+/* ==========================================
+   تشغيل الموقع
+========================================== */
 
 async function initialize(){
 
@@ -710,7 +800,8 @@ if(!id){
 throw new Error("لم يتم تحديد رقم الفيلم أو المسلسل.");
 }
 
-/* تحميل بيانات TMDB وملف CEE */
+/* تحميل بيانات TMDB */
+
 titleData=type==="tv"
 ?await getShow(id)
 :await getMovie(id);
@@ -718,15 +809,22 @@ titleData=type==="tv"
 renderDetails(titleData);
 
 /* تحميل معرفات CEE */
+
 await loadCEE();
 
 /* تحميل المصادر اليدوية */
+
 sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
 
 /* تجهيز السيرفرات */
+
 currentSources=listSources();
+
 renderSources();
+
 startSource(0);
+
+/* بيانات المسلسلات */
 
 if(type==="tv"){
 
@@ -746,6 +844,8 @@ ${esc(s.name||`الموسم ${s.season_number}`)}
 await loadSeason();
 
 }
+
+/* أماكن التوفر */
 
 loadAvailability();
 
