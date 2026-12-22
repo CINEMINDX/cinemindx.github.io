@@ -72,7 +72,8 @@ place-items:center;background:#000;position:relative;
 overflow:hidden;overscroll-behavior:contain
 }
 .player video,.player iframe{
-width:100%;height:100%;min-height:190px;border:0;background:#000
+display:block;width:100%;height:100%;min-height:190px;
+border:0;background:#000
 }
 .state{max-width:600px;text-align:center;padding:24px;color:var(--muted);line-height:1.9}
 .state b{display:block;color:var(--gold2);font-size:1rem;margin-bottom:5px}
@@ -198,7 +199,6 @@ getMovie,getShow,getSeason,findId,poster,tmdb
 import {SourceStore} from "./js/sources.js";
 import {createPlayer} from "./js/player.js";
 import {CONFIG} from "./js/config.js";
-import {getVixsrcSource} from "./js/vixsrc.js";
 
 const $=id=>document.getElementById(id);
 
@@ -222,7 +222,6 @@ let titleData=null;
 let regions={};
 let selectedRegion="*";
 let sourceStore=null;
-let ceeItems={};
 
 const ui=CONFIG.ui||"ar";
 
@@ -246,33 +245,6 @@ if(currentPlayer){
 try{currentPlayer.destroy()}catch{}
 currentPlayer=null;
 }
-}
-
-/* CEE mapping — retained for compatibility */
-
-async function loadCEE(){
-try{
-const response=await fetch("./data/cee-sources.json",{cache:"no-store"});
-if(!response.ok)throw new Error("CEE file unavailable");
-const json=await response.json();
-ceeItems=json?.items&&typeof json.items==="object"?json.items:{};
-}catch(error){
-console.warn("CEE sources unavailable:",error);
-ceeItems={};
-}
-}
-
-function getCEEId(){
-const exactKey=type==="tv"
-?`tv:${id}:${seasonNo}:${episodeNo}`
-:`movie:${id}`;
-const baseKey=`${type}:${id}`;
-const value=ceeItems[exactKey]??ceeItems[baseKey];
-if(value&&typeof value==="object"){
-return String(value.id||value.videoId||"").trim();
-}
-return String(value||"").trim();
-}
 
 /* Sources */
 
@@ -293,7 +265,9 @@ unique.set(source.url,source);
 }
 }
 
-const ordered=[{
+const ordered=[
+
+{
 id:"vidlink-auto",
 type:"embed",
 url:type==="movie"
@@ -301,13 +275,19 @@ url:type==="movie"
 :`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,
 label:"Server 1 · VidLink",
 quality:"Auto"
-},{
-id:"vixsrc-server",
-type:"vixsrc",
-url:"dynamic",
-label:"Server 2 · Vixsrc",
+},
+
+{
+id:"vidsrc-server",
+type:"embed",
+url:type==="movie"
+?`https://vidsrc.sh/embed/movie/${id}`
+:`https://vidsrc.sh/embed/tv/${id}/${seasonNo}/${episodeNo}`,
+label:"Server 2 · VidSrc",
 quality:"Auto"
-}];
+}
+
+];
 
 for(const source of unique.values()){
 if(!ordered.some(item=>item.url===source.url)){
@@ -325,7 +305,7 @@ data-source="${index}"
 class="${index===0?"active":""}">
 ${esc(source.label||`مصدر ${index+1}`)}
 ${source.quality?" · "+esc(source.quality):""}
- · ${source.type==="embed"?"تضمين":source.type==="vixsrc"?"HLS":"مباشر"}
+ · ${source.type==="embed"?"تضمين":source.type==="hls"?"HLS":"مباشر"}
 </button>
 `).join("");
 }
@@ -334,7 +314,7 @@ ${source.quality?" · "+esc(source.quality):""}
 
 let playbackRequest=0;
 
-async function startSource(index=0){
+function startSource(index=0){
 
 const request=++playbackRequest;
 
@@ -360,26 +340,11 @@ button.classList.toggle("active",i===index);
 
 setStatus(`المصدر ${index+1} من ${currentSources.length}`);
 
-try{
-
-let playableSource=source;
-
-if(source.type==="vixsrc"){
-
-setStatus("جارٍ تجهيز Vixsrc...");
-showState("جارٍ تجهيز البث","يرجى الانتظار...");
-
-playableSource=await getVixsrcSource({
-id:type==="movie"?id:id
-});
-
-if(request!==playbackRequest)return;
-
-}
+showState("جارٍ فتح المصدر","يرجى الانتظار...");
 
 currentPlayer=createPlayer(
 $("player"),
-playableSource,
+source,
 (code,reason)=>{
 
 if(request!==playbackRequest)return;
@@ -399,22 +364,6 @@ showState("تعذّر تشغيل المصدر",reason||"تحقق من الراب
 );
 
 $("notice").textContent="";
-
-}catch(error){
-
-if(request!==playbackRequest)return;
-
-$("notice").textContent=error.message||"حدث خطأ في المشغل";
-
-if(index+1<currentSources.length){
-startSource(index+1);
-}else{
-setStatus("فشل التشغيل");
-showState("تعذّر تشغيل المصدر",error.message);
-}
-
-}
-
 }
 
 $("sources").addEventListener("click",event=>{
