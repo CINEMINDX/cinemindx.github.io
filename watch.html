@@ -72,7 +72,8 @@ place-items:center;background:#000;position:relative;
 overflow:hidden;overscroll-behavior:contain
 }
 .player video,.player iframe{
-display:block;width:100%;height:100%;min-height:190px;
+position:absolute;inset:0;
+width:100%;height:100%;min-height:190px;
 border:0;background:#000
 }
 .state{max-width:600px;text-align:center;padding:24px;color:var(--muted);line-height:1.9}
@@ -245,6 +246,7 @@ if(currentPlayer){
 try{currentPlayer.destroy()}catch{}
 currentPlayer=null;
 }
+}
 
 /* Sources */
 
@@ -265,29 +267,23 @@ unique.set(source.url,source);
 }
 }
 
-const ordered=[
-
-{
-id:"vidlink-auto",
+const ordered=[{
+id:"vidlink",
 type:"embed",
 url:type==="movie"
 ?`https://vidlink.pro/movie/${id}`
 :`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,
 label:"Server 1 · VidLink",
 quality:"Auto"
-},
-
-{
-id:"vidsrc-server",
+},{
+id:"vidsrc",
 type:"embed",
 url:type==="movie"
 ?`https://vidsrc.sh/embed/movie/${id}`
 :`https://vidsrc.sh/embed/tv/${id}/${seasonNo}/${episodeNo}`,
 label:"Server 2 · VidSrc",
 quality:"Auto"
-}
-
-];
+}];
 
 for(const source of unique.values()){
 if(!ordered.some(item=>item.url===source.url)){
@@ -305,7 +301,7 @@ data-source="${index}"
 class="${index===0?"active":""}">
 ${esc(source.label||`مصدر ${index+1}`)}
 ${source.quality?" · "+esc(source.quality):""}
- · ${source.type==="embed"?"تضمين":source.type==="hls"?"HLS":"مباشر"}
+ · ${source.type==="embed"?"تضمين":"مباشر"}
 </button>
 `).join("");
 }
@@ -314,11 +310,13 @@ ${source.quality?" · "+esc(source.quality):""}
 
 let playbackRequest=0;
 
-function startSource(index=0){
+async function startSource(index=0){
 
 const request=++playbackRequest;
 
 cleanupPlayer();
+$("notice").textContent="";
+$("player").innerHTML="";
 
 if(!currentSources.length){
 setStatus("لا يوجد مصدر تشغيل");
@@ -340,7 +338,7 @@ button.classList.toggle("active",i===index);
 
 setStatus(`المصدر ${index+1} من ${currentSources.length}`);
 
-showState("جارٍ فتح المصدر","يرجى الانتظار...");
+try{
 
 currentPlayer=createPlayer(
 $("player"),
@@ -363,7 +361,21 @@ showState("تعذّر تشغيل المصدر",reason||"تحقق من الراب
 }
 );
 
-$("notice").textContent="";
+}catch(error){
+
+if(request!==playbackRequest)return;
+
+$("notice").textContent=error.message||"حدث خطأ في المشغل";
+
+if(index+1<currentSources.length){
+startSource(index+1);
+}else{
+setStatus("فشل التشغيل");
+showState("تعذّر تشغيل المصدر",error.message);
+}
+
+}
+
 }
 
 $("sources").addEventListener("click",event=>{
