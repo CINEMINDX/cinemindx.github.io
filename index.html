@@ -259,5 +259,98 @@ function route(){var h=(location.hash||'#home').slice(1);if(!document.getElement
 addEventListener('hashchange',route);route();favRender();boot();setTimeout(updateChecker,700);
 </script>
 
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)};
+var S={};try{S=JSON.parse(localStorage.getItem('cmx-set')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('cmx-set',JSON.stringify(S))}catch(e){}}
+var lang=S.lang||'ar';
+
+/* لغة بيانات الأعمال + الرقابة */
+api=function(p,q){
+  var u=new URL(A+p);u.searchParams.set('api_key',K);u.searchParams.set('language',lang);
+  for(var k in(q||{}))u.searchParams.set(k,q[k]);
+  if(S.kids&&p=='discover/movie'){u.searchParams.set('certification_country','US');u.searchParams.set('certification.lte','PG-13')}
+  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    if(S.kids&&j.results)j.results=j.results.filter(function(m){return!m.adult});return j});
+};
+Promise.all([api('genre/movie/list'),api('genre/tv/list')]).then(function(r){r.forEach(function(j){j.genres.forEach(function(g){GN[g.id]=g.name})})}).catch(function(){});
+
+/* المكتبة + تحميل المزيد */
+var grid=$('#g1');
+if(grid.nextElementSibling&&grid.nextElementSibling.tagName=='BUTTON')grid.nextElementSibling.remove();
+var more=document.createElement('button');more.className='gold';more.style.cssText='display:block;margin:18px auto';grid.after(more);
+var LM='all',LQ='',LP=1,LT=0,seen={};
+function get(path,q,mt){q.page=LP;return api(path,q).then(function(j){(j.results||[]).forEach(function(m){m.mt=m.media_type||mt});return j})}
+function page(){
+  var t=LT,pop={sort_by:'popularity.desc'},r;
+  if(LQ)r=[get('search/multi',{query:LQ},'movie')];
+  else if(LM=='movie')r=[get('discover/movie',pop,'movie')];
+  else if(LM=='tv')r=[get('discover/tv',pop,'tv')];
+  else if(LM=='top')r=[get('movie/top_rated',{},'movie')];
+  else if(LM=='new')r=[get('movie/now_playing',{},'movie')];
+  else if(LM=='ar')r=[get('discover/movie',{with_original_language:'ar',sort_by:'popularity.desc'},'movie')];
+  else r=[get('discover/movie',{sort_by:'popularity.desc'},'movie'),get('discover/tv',{sort_by:'popularity.desc'},'tv')];
+  more.disabled=true;more.textContent='جاري التحميل…';
+  Promise.all(r).then(function(res){
+    if(t!==LT)return;
+    var a=[];res.forEach(function(j){a=a.concat(j.results||[])});
+    a=a.filter(function(m){var k=m.mt+m.id;if(!m.poster_path||m.mt=='person'||seen[k])return false;return seen[k]=true});
+    grid.insertAdjacentHTML('beforeend',a.map(function(m){return card(m)}).join(''));
+    more.hidden=LP>=Math.min(Math.max.apply(null,res.map(function(j){return j.total_pages||1})),500);
+    LP++;more.disabled=false;more.textContent='تحميل المزيد ('+Object.keys(seen).length+')';
+    if(!grid.children.length)grid.innerHTML='<div class="em">ما لقيت نتائج</div>';
+  }).catch(function(){if(t!==LT)return;more.disabled=false;more.textContent='تعذّر التحميل، حاول مرة ثانية'});
+}
+libLoad=function(mode,q){LM=mode;LQ=q||'';LP=1;LT++;seen={};grid.innerHTML='';more.hidden=false;page()};
+more.onclick=page;
+
+/* أزرار الرئيسية: الكل، أفلام، مسلسلات، تحف، الكتالوج */
+function open(mode){$('#q').value='';$$('#lf .pill').forEach(function(b){b.classList.toggle('on',b.dataset.m==mode)});libLoad(mode);location.hash='#library'}
+var hp=$$('#home .fb .pill');
+[function(){scrollTo({top:0,behavior:'smooth'})},function(){open('movie')},function(){open('tv')},function(){location.hash='#classics'},function(){open('all')}]
+.forEach(function(f,i){if(hp[i])hp[i].addEventListener('click',f)});
+addEventListener('hashchange',function(){if(location.hash=='#home'||!location.hash)hp.forEach(function(b,i){b.classList.toggle('on',i==0)})});
+
+/* نقاط السلايدر */
+$('#dots').addEventListener('click',function(e){var i=[].indexOf.call(this.children,e.target);if(i>=0){si=i;hero()}});
+
+/* أقسام الإعدادات */
+var tabs=$$('.sd button'),panels=$$('.st>div:last-child>.pn');
+function show(i){panels.forEach(function(p,j){p.hidden=!(i==j||(i==4&&j==5))})}
+tabs.forEach(function(b,i){b.addEventListener('click',function(){show(i)})});show(0);
+
+/* فلتر المفضلة */
+var fp=panels[0].querySelector('.fb'),ft='';
+fp.innerHTML='<button class="pill on">الكل</button><button class="pill">أفلام</button><button class="pill">مسلسلات</button>';
+function filt(){$$('#fv .cd').forEach(function(c){c.style.display=!ft||c.dataset.k.indexOf(ft)==0?'':'none'})}
+fp.querySelectorAll('button').forEach(function(b,i){b.addEventListener('click',function(){ft=['','movie','tv'][i];filt()})});
+var fr=favRender;favRender=function(){fr();filt()};
+
+/* اللغة والجودة */
+var sel=panels[1].querySelectorAll('select'),codes=['ar','en','fr','es','tr','fa'];
+sel[0].selectedIndex=Math.max(0,codes.indexOf(lang));
+function setLang(c){S.lang=c;save();location.reload()}
+sel[0].onchange=function(){setLang(codes[this.selectedIndex])};
+sel[1].selectedIndex=S.quality||0;sel[1].onchange=function(){S.quality=this.selectedIndex;save()};
+var nb=$$('.nr button');
+nb[2].textContent='🌐 '+sel[0].options[sel[0].selectedIndex].text;
+nb[2].onclick=function(){setLang(codes[(codes.indexOf(lang)+1)%codes.length])};
+
+/* زر ⭳: تنزيل نسخة من المفضلة */
+nb[1].title='تنزيل المفضلة';
+nb[1].onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(FAV,null,2)],{type:'application/json'}));a.download='cinemind-favorites.json';a.click()};
+
+/* مفاتيح الإشعارات والرقابة تنحفظ */
+var sw=[].slice.call($$('.sw')),def=[true,false,false];
+var on=S.sw||def;sw.forEach(function(b,i){b.classList.toggle('on',!!on[i])});
+document.addEventListener('click',function(e){
+  var i=sw.indexOf(e.target.closest('.sw'));if(i<0)return;
+  S.sw=sw.map(function(b){return b.classList.contains('on')});
+  if(i==2){S.kids=S.sw[2];save();location.reload()}else save();
+});
+})();
+</script>
+
 </body>
 </html>
