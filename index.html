@@ -352,5 +352,34 @@ document.addEventListener('click',function(e){
 })();
 </script>
 
+<script>
+(function(){
+var home=document.getElementById('home');
+home.insertAdjacentHTML('beforeend','<div class="rh"><h2>المزيد من الأفلام</h2></div><div class="grid" id="hg"></div><button class="gold" id="hmore" style="display:block;margin:18px auto">المزيد</button>');
+var grid=document.getElementById('hg'),btn=document.getElementById('hmore'),page=1,busy=false,failed=false,done=false,seen={};
+function load(){
+  if(busy||done)return;
+  busy=true;failed=false;btn.textContent='جاري التحميل…';
+  lst('discover/movie',{page:page,sort_by:'popularity.desc'},'movie').then(function(a){
+    grid.insertAdjacentHTML('beforeend',a.filter(function(m){if(seen[m.id])return false;return seen[m.id]=true}).map(function(m){return card(m)}).join(''));
+    page++;busy=false;btn.textContent='المزيد';
+    if(!a.length||page>500){done=true;btn.hidden=true}
+  }).catch(function(){busy=false;failed=true;btn.textContent='تعذّر التحميل، حاول مرة ثانية'});
+}
+btn.onclick=load;
+new IntersectionObserver(function(e){if(e[0].isIntersecting&&!failed)load()},{rootMargin:'300px'}).observe(btn);
+})();
+</script>
+<script>
+(function(){
+document.getElementById('rows').insertAdjacentHTML('beforebegin','<div class="rh"><h2>أعمال معروفة</h2><div class="go"><button class="a" data-s="300">›</button><button class="a" data-s="-300">‹</button></div></div><div class="row" id="famous"></div>');
+var list=['tv/1402','tv/1396','tv/2288','movie/1813','movie/27205','movie/157336','tv/1399','movie/238','movie/155','movie/278'];
+Promise.all(list.map(function(p){
+  return api(p).then(function(m){m.mt=p.split('/')[0];m.genre_ids=(m.genres||[]).map(function(g){return g.id});return m}).catch(function(){return null});
+})).then(function(a){
+  document.getElementById('famous').innerHTML=a.filter(function(m){return m&&m.poster_path}).map(function(m){return card(m)}).join('')||'<div class="em">تعذّر التحميل</div>';
+});
+})();
+</script>
 </body>
 </html>
