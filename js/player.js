@@ -1,6 +1,5 @@
 
 // CINEMIND_X — مشغل الفيديو الموحد
-
 export function createPlayer(box, source, onError = () => {}) {
   let destroyed = false;
   let hls = null;
@@ -15,9 +14,7 @@ export function createPlayer(box, source, onError = () => {}) {
   };
 
   const fail = (reason) => {
-    if (!destroyed) {
-      onError("PLAYER_ERROR", reason, source);
-    }
+    if (!destroyed) onError("PLAYER_ERROR", reason, source);
   };
 
   const player = {
@@ -58,20 +55,12 @@ export function createPlayer(box, source, onError = () => {}) {
     return player;
   }
 
+  box.style.position = "relative";
+  box.style.overflow = "hidden";
+  box.style.overscrollBehavior = "none";
+  box.style.touchAction = "pan-x";
+
   if (source.type === "embed") {
-    let isStreamNaro = false;
-
-    try {
-      isStreamNaro = new URL(source.url)
-        .hostname
-        .includes("streamnaro");
-    } catch {}
-
-    box.style.position = "relative";
-    box.style.overflow = "hidden";
-    box.style.overscrollBehavior = "none";
-    box.style.touchAction = "pan-x";
-
     frame = document.createElement("iframe");
     frame.src = source.url;
     frame.title = source.label || "CINEMIND_X Player";
@@ -79,39 +68,20 @@ export function createPlayer(box, source, onError = () => {}) {
       "autoplay; fullscreen; encrypted-media; picture-in-picture";
     frame.allowFullscreen = true;
     frame.referrerPolicy = "strict-origin-when-cross-origin";
-
     frame.setAttribute("scrolling", "no");
     frame.setAttribute("frameborder", "0");
 
-    frame.style.cssText = isStreamNaro
-      ? `
-        display:block;
-        position:absolute;
-        top:0;
-        left:0;
-        width:100%;
-        height:calc(100% + 150px);
-        min-height:340px;
-        border:0;
-        margin:0;
-        padding:0;
-        background:#000;
-        overflow:hidden;
-      `
-      : `
-        display:block;
-        position:absolute;
-        top:0;
-        left:0;
-        width:100%;
-        height:100%;
-        min-height:0;
-        border:0;
-        margin:0;
-        padding:0;
-        background:#000;
-        overflow:hidden;
-      `;
+    frame.style.cssText = `
+      display:block;
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      border:0;
+      margin:0;
+      padding:0;
+      background:#000;
+    `;
 
     box.appendChild(frame);
     return player;
@@ -121,29 +91,40 @@ export function createPlayer(box, source, onError = () => {}) {
     media = document.createElement("video");
     media.controls = true;
     media.playsInline = true;
-    media.preload = "metadata";
+    media.preload = "auto";
+    media.setAttribute("playsinline", "");
+    media.setAttribute("webkit-playsinline", "");
 
     media.style.cssText = `
       display:block;
+      position:absolute;
+      inset:0;
       width:100%;
       height:100%;
-      min-height:190px;
+      min-height:0;
+      object-fit:contain;
       background:#000;
     `;
 
     box.appendChild(media);
 
     media.addEventListener("error", () => {
-      const error = media.error;
-
       const reasons = {
         1: "تم إيقاف تحميل الفيديو.",
         2: "حدث خطأ في الشبكة.",
         3: "تعذّر فك ترميز الفيديو.",
         4: "صيغة الفيديو أو الرابط غير مدعوم."
       };
+      fail(reasons[media.error?.code] || "تعذّر تشغيل الفيديو.");
+    });
 
-      fail(reasons[error?.code] || "تعذّر تشغيل الفيديو.");
+    // إظهار أن الفيديو بدأ فعلياً
+    media.addEventListener("playing", () => {
+      box.classList.add("cm-video-playing");
+    });
+
+    media.addEventListener("waiting", () => {
+      box.classList.remove("cm-video-playing");
     });
 
     if (source.type === "mp4") {
