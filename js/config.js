@@ -17,6 +17,7 @@ const ui = saved === "en" ? "en" : "ar";
 export const CONFIG = {
   tmdbKey: ls("cm-key") || "14169778c1429a0057cc2e019e83b463",
   tmdbProxy: "",
+  youtubeKey: ls("cm-yt-key") || "", // مفتاح YouTube Data API v3 المجاني للبحث التلقائي في السيرفر العربي
   ui,
   lang: LANGUAGES[ui],
   img: "https://image.tmdb.org/t/p/",
