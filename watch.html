@@ -21,6 +21,16 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 button:disabled{opacity:.65;cursor:not-allowed}
 .wrap{max-width:1050px;margin:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 13px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.lang-wrap{position:relative}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;padding:7px 12px;font-size:.84rem}
+.lang-btn .chev{font-size:.7rem;opacity:.8;transition:transform .2s}
+.lang-wrap.open .lang-btn .chev{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:148px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#14100c;box-shadow:0 16px 36px rgba(0,0,0,.65);z-index:60;display:none;flex-direction:column;gap:4px}
+.lang-wrap.open .lang-menu{display:flex}
+.lang-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:.86rem;font-weight:700;text-align:start}
+.lang-menu button:hover{background:#1f1912;border-color:var(--line);color:var(--gold2)}
+.lang-menu button.active{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477}
 .brand{font:800 1.35rem Cinzel,serif;letter-spacing:.09em;background:linear-gradient(90deg,var(--gold2),#b47b24);color:transparent;background-clip:text;-webkit-background-clip:text}
 .back{font-size:.88rem}
 .player-card{background:#050403;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 14px 40px #0008}
@@ -45,39 +55,49 @@ button:disabled{opacity:.65;cursor:not-allowed}
 .section h2{margin:0 0 7px;color:var(--gold2);font-size:1.05rem}
 .hint{font-size:.78rem;color:var(--muted);line-height:1.8}
 .seasons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.episode{text-align:start;line-height:1.5}
-.episode small{display:block;color:var(--muted);font-size:.72rem}
+.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.episode{text-align:center;line-height:1;padding:12px 6px;font-weight:700;font-size:1rem;min-width:48px}
 .empty{padding:12px;text-align:center;color:var(--muted);font-size:.86rem}
 .footer{padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.76rem;border-top:1px solid var(--line);margin-top:25px}
-@media(max-width:600px){body{padding-left:10px;padding-right:10px}.details{grid-template-columns:105px 1fr;gap:12px}.episodes{grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding:12px}.top{padding-top:13px}}
+@media(max-width:600px){body{padding-left:10px;padding-right:10px}.details{grid-template-columns:105px 1fr;gap:12px}.episodes{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}.section{padding:12px}.top{padding-top:13px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
 <a class="brand" href="./">CINEMIND_X</a>
-<a class="back" href="./">← الرجوع للمكتبة</a>
+<div class="top-actions">
+<div class="lang-wrap" id="langWrap">
+<button class="lang-btn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span>🌐</span><span id="langLabel">العربية</span><span class="chev">▾</span></button>
+<div class="lang-menu" id="langMenu" role="menu">
+<button type="button" role="menuitem" data-lang="ar"><span>العربية</span><span class="ck">✓</span></button>
+<button type="button" role="menuitem" data-lang="en"><span>English</span><span class="ck"></span></button>
+</div>
+</div>
+<a class="back" id="backLink" href="./">← الرجوع للمكتبة</a>
+</div>
 </header>
-<section class="player-card" aria-label="مشغل CINEMIND_X">
+<main>
+<section class="player-card" aria-label="CINEMIND_X Player">
 <div class="player-head">
-<strong>مشغّل CINEMIND_X</strong>
+<strong id="playerTitle">مشغّل CINEMIND_X</strong>
 <span id="playerStatus">جارٍ تجهيز المشغّل…</span>
 </div>
 <div class="player" id="player">
-<div class="state"><b>جارٍ تحميل بيانات العمل</b><small>يرجى الانتظار…</small></div>
+<div class="state"><b id="loadHead">جارٍ تحميل بيانات العمل</b><small id="loadSub">يرجى الانتظار…</small></div>
 </div>
 </section>
 <div class="sources" id="sources"></div>
 <div class="notice" id="notice" aria-live="polite"></div>
 <section class="details" id="details" hidden></section>
 <section class="section" id="tvPanel" hidden>
-<h2>المواسم والحلقات</h2>
-<div class="hint">اختر الموسم ثم الحلقة لعرض مصادرها المتاحة.</div>
+<h2 id="tvHeading">المواسم والحلقات</h2>
+<div class="hint" id="tvHint">اختر الموسم ثم الحلقة.</div>
 <div class="seasons" id="seasons"></div>
 <div class="episodes" id="episodes"></div>
 </section>
-<footer class="footer">CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر.</footer>
+</main>
+<footer class="footer" id="watchFooter">CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر.</footer>
 </div>
 
 <script type="module">
@@ -97,9 +117,73 @@ let currentPlayer=null;
 let currentSources=[];
 let titleData=null;
 let sourceStore=null;
-const ui=CONFIG.ui||"ar";
+const ui=CONFIG.ui==="en"?"en":"ar";
+const T={
+  ar:{
+    pageTitle:"CINEMIND_X | مشاهدة",back:"← الرجوع للمكتبة",playerTitle:"مشغّل CINEMIND_X",
+    preparing:"جارٍ تجهيز المشغّل…",loadingTitle:"جارٍ تحميل بيانات العمل",pleaseWait:"يرجى الانتظار…",
+    noSource:"لا يوجد مصدر تشغيل",noSourceLong:"لا يوجد مصدر تشغيل لهذا العمل حالياً",
+    failedAll:"تعذّر تشغيل المصادر",failedAllLong:"لم يعمل أي مصدر",tryOther:"اختر سيرفراً آخر إن توفر.",
+    sourceOf:(i,n)=>`المصدر ${i} من ${n}`,sourceErr:(i,r)=>`تعذّر المصدر ${i}: ${r}`,
+    playFailed:"فشل التشغيل",playFailedLong:"تعذّر تشغيل المصدر",checkLink:"تحقق من الرابط.",
+    playerErr:"حدث خطأ في المشغل",untitled:"بدون عنوان",posterAlt:n=>`بوستر ${n}`,
+    noOverview:"لا يتوفر وصف لهذا العمل حالياً.",
+    tvHeading:"المواسم والحلقات",tvHint:"اختر الموسم ثم الحلقة.",
+    season:n=>`الموسم ${n}`,episode:n=>`الحلقة ${n}`,noEpisodes:"لا توجد حلقات مسجلة لهذا الموسم.",
+    noId:"لم يتم تحديد رقم الفيلم أو المسلسل.",loadErrTitle:"تعذّر تحميل العمل",
+    loadErrHead:"تعذّر تحميل بيانات الفيلم أو المسلسل",loadErrHint:"تأكد من إعدادات TMDB وملفات JavaScript.",
+    langName:"العربية",footer:"CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر."
+  },
+  en:{
+    pageTitle:"CINEMIND_X | Watch",back:"← Back to Library",playerTitle:"CINEMIND_X Player",
+    preparing:"Preparing player…",loadingTitle:"Loading title details",pleaseWait:"Please wait…",
+    noSource:"No stream source",noSourceLong:"No playback source is currently available for this title",
+    failedAll:"Playback failed",failedAllLong:"No source worked",tryOther:"Try selecting another server if available.",
+    sourceOf:(i,n)=>`Source ${i} of ${n}`,sourceErr:(i,r)=>`Source ${i} failed: ${r}`,
+    playFailed:"Playback failed",playFailedLong:"Failed to play source",checkLink:"Check the link.",
+    playerErr:"Player error",untitled:"Untitled",posterAlt:n=>`Poster for ${n}`,
+    noOverview:"No overview available yet.",
+    tvHeading:"Seasons & Episodes",tvHint:"Select a season, then an episode.",
+    season:n=>`Season ${n}`,episode:n=>`Episode ${n}`,noEpisodes:"No episodes found for this season.",
+    noId:"No movie or series ID specified.",loadErrTitle:"Failed to load title",
+    loadErrHead:"Failed to load movie or series data",loadErrHint:"Check TMDB settings and JavaScript files.",
+    langName:"English",footer:"CINEMIND_X — Cinema from a different lens<br>In black and gold… we tell the story differently."
+  }
+}[ui];
 document.documentElement.lang=ui;
-document.documentElement.dir=["ar","fa"].includes(ui)?"rtl":"ltr";
+document.documentElement.dir=ui==="ar"?"rtl":"ltr";
+document.title=T.pageTitle;
+$("backLink").textContent=T.back;
+$("playerTitle").textContent=T.playerTitle;
+$("playerStatus").textContent=T.preparing;
+$("loadHead").textContent=T.loadingTitle;
+$("loadSub").textContent=T.pleaseWait;
+$("tvHeading").textContent=T.tvHeading;
+$("tvHint").textContent=T.tvHint;
+$("watchFooter").innerHTML=T.footer;
+$("langLabel").textContent=T.langName;
+document.querySelectorAll("#langMenu button").forEach(b=>{
+  const on=b.dataset.lang===ui;
+  b.classList.toggle("active",on);
+  b.querySelector(".ck").textContent=on?"✓":"";
+});
+const langWrap=$("langWrap"),langBtn=$("langBtn"),langMenu=$("langMenu");
+const closeLangMenu=()=>{langWrap.classList.remove("open");langBtn.setAttribute("aria-expanded","false")};
+langBtn.addEventListener("click",e=>{e.stopPropagation();const o=langWrap.classList.toggle("open");langBtn.setAttribute("aria-expanded",o?"true":"false")});
+langMenu.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-lang]");
+  if(!b)return;
+  const c=b.dataset.lang;
+  if(c===ui){closeLangMenu();return}
+  try{
+    localStorage.setItem("cm-lang",c);
+    const s=JSON.parse(localStorage.getItem("cmx-set")||"{}");
+    s.lang=c;localStorage.setItem("cmx-set",JSON.stringify(s));
+  }catch{}
+  location.reload();
+});
+document.addEventListener("click",e=>{if(!e.target.closest("#langWrap"))closeLangMenu()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeLangMenu()});
 
 function setStatus(value){$("playerStatus").textContent=value}
 function showState(head,detail=""){
@@ -155,39 +239,39 @@ cleanupPlayer();
 $("notice").textContent="";
 $("player").innerHTML="";
 if(!currentSources.length){
-setStatus("لا يوجد مصدر تشغيل");
-showState("لا يوجد مصدر تشغيل لهذا العمل حالياً");
+setStatus(T.noSource);
+showState(T.noSourceLong);
 return;
 }
 if(index>=currentSources.length){
-setStatus("تعذّر تشغيل المصادر");
-showState("لم يعمل أي مصدر","اختر سيرفراً آخر إن توفر.");
+setStatus(T.failedAll);
+showState(T.failedAllLong,T.tryOther);
 return;
 }
 const source=currentSources[index];
 [...$("sources").querySelectorAll("button")].forEach((button,i)=>{
 button.classList.toggle("active",i===index);
 });
-setStatus(`المصدر ${index+1} من ${currentSources.length}`);
+setStatus(T.sourceOf(index+1,currentSources.length));
 try{
 currentPlayer=createPlayer($("player"),source,(code,reason)=>{
 if(request!==playbackRequest)return;
-$("notice").textContent=`تعذّر المصدر ${index+1}: ${reason||code}`;
+$("notice").textContent=T.sourceErr(index+1,reason||code);
 if(index+1<currentSources.length){
 startSource(index+1);
 return;
 }
-setStatus("فشل التشغيل");
-showState("تعذّر تشغيل المصدر",reason||"تحقق من الرابط.");
+setStatus(T.playFailed);
+showState(T.playFailedLong,reason||T.checkLink);
 });
 }catch(error){
 if(request!==playbackRequest)return;
-$("notice").textContent=error.message||"حدث خطأ في المشغل";
+$("notice").textContent=error.message||T.playerErr;
 if(index+1<currentSources.length){
 startSource(index+1);
 }else{
-setStatus("فشل التشغيل");
-showState("تعذّر تشغيل المصدر",error.message);
+setStatus(T.playFailed);
+showState(T.playFailedLong,error.message);
 }
 }
 }
@@ -198,17 +282,17 @@ if(button)startSource(Number(button.dataset.source));
 
 /* Details */
 function renderDetails(data){
-const name=data.title||data.name||"بدون عنوان";
+const name=data.title||data.name||T.untitled;
 document.title=`${name} — CINEMIND_X`;
 const year=(data.release_date||data.first_air_date||"").slice(0,4);
 const genres=(data.genres||[]).map(g=>g.name).filter(Boolean).join(" · ");
 $("details").hidden=false;
 $("details").innerHTML=`
-${data.poster_path?`<img class="poster" src="${esc(poster(data.poster_path,"w342"))}" alt="بوستر ${esc(name)}" loading="lazy">`:"<div></div>"}
+${data.poster_path?`<img class="poster" src="${esc(poster(data.poster_path,"w342"))}" alt="${esc(T.posterAlt(name))}" loading="lazy">`:"<div></div>"}
 <div>
 <h1 class="title">${esc(name)}</h1>
 <div class="meta">${data.vote_average?`⭐ ${Number(data.vote_average).toFixed(1)} · `:""}${esc(year)}${genres?" · "+esc(genres):""}</div>
-<p class="overview">${esc(data.overview||"لا يتوفر وصف لهذا العمل حالياً.")}</p>
+<p class="overview">${esc(data.overview||T.noOverview)}</p>
 </div>`;
 }
 
@@ -218,11 +302,10 @@ const data=await getSeason(id,seasonNo);
 const episodes=data.episodes||[];
 $("episodes").innerHTML=episodes.length
 ?episodes.map(item=>`
-<button type="button" class="episode ${item.episode_number===episodeNo?"active":""}" data-episode="${item.episode_number}">
-${item.episode_number}. ${esc(item.name||`الحلقة ${item.episode_number}`)}
-<small>${esc((item.air_date||"").slice(0,4))}</small>
+<button type="button" class="episode ${item.episode_number===episodeNo?"active":""}" data-episode="${item.episode_number}" aria-label="${esc(T.episode(item.episode_number))}">
+${item.episode_number}
 </button>`).join("")
-:'<div class="empty">لا توجد حلقات مسجلة لهذا الموسم.</div>';
+:`<div class="empty">${esc(T.noEpisodes)}</div>`;
 }
 async function changeEpisode(number){
 episodeNo=number;
@@ -255,7 +338,7 @@ if(button)await changeSeason(Number(button.dataset.season));
 /* Initialize */
 async function initialize(){
 if(!id&&params.get("q"))id=await findId(type,params.get("q"),params.get("y"));
-if(!id)throw new Error("لم يتم تحديد رقم الفيلم أو المسلسل.");
+if(!id)throw new Error(T.noId);
 titleData=type==="tv"?await getShow(id):await getMovie(id);
 renderDetails(titleData);
 sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
@@ -267,15 +350,15 @@ $("tvPanel").hidden=false;
 const seasons=(titleData.seasons||[]).filter(s=>s.season_number>0);
 $("seasons").innerHTML=seasons.map(s=>`
 <button type="button" data-season="${s.season_number}" class="season ${s.season_number===seasonNo?"active":""}">
-${esc(s.name||`الموسم ${s.season_number}`)}
+${esc(T.season(s.season_number))}
 </button>`).join("");
 await loadSeason();
 }
 }
 initialize().catch(error=>{
 console.error("CINEMIND_X watch error:",error);
-setStatus("تعذّر تحميل العمل");
-showState("تعذّر تحميل بيانات الفيلم أو المسلسل",error.message||"تأكد من إعدادات TMDB وملفات JavaScript.");
+setStatus(T.loadErrTitle);
+showState(T.loadErrHead,error.message||T.loadErrHint);
 });
 </script>
 </body>
