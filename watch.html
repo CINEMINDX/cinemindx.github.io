@@ -44,15 +44,6 @@ button:disabled{opacity:.65;cursor:not-allowed}
 .section{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15110c,#0f0d0a);padding:14px;margin:14px 0 20px}
 .section h2{margin:0 0 7px;color:var(--gold2);font-size:1.05rem}
 .hint{font-size:.78rem;color:var(--muted);line-height:1.8}
-.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
-.toolbar select{min-width:190px;max-width:100%}
-.region{padding:12px 0;border-top:1px solid #302516}
-.region h3{font-size:.92rem;color:var(--gold2);margin:0 0 9px}
-.group{margin:9px 0}
-.group-label{font-size:.77rem;color:var(--muted);margin-bottom:6px}
-.chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:.82rem;background:#0d0b08}
-.chip img{width:22px;height:22px;object-fit:contain;border-radius:5px}
 .seasons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .episode{text-align:start;line-height:1.5}
@@ -86,20 +77,11 @@ button:disabled{opacity:.65;cursor:not-allowed}
 <div class="seasons" id="seasons"></div>
 <div class="episodes" id="episodes"></div>
 </section>
-<section class="section" id="availability" hidden>
-<h2>أماكن توفر العمل حول العالم</h2>
-<div class="hint">بيانات توفر المنصات الرسمية حسب الدولة. هذه ليست روابط بث داخل المشغل.</div>
-<div class="toolbar">
-<select id="regionSelect" aria-label="اختر الدولة"><option value="*">كل الدول المتاحة</option></select>
-</div>
-<div id="providerResults"><div class="empty">جارٍ جلب بيانات التوفر…</div></div>
-<div class="hint">بيانات التوفر من JustWatch عبر TMDB.</div>
-</section>
 <footer class="footer">CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر.</footer>
 </div>
 
 <script type="module">
-import {getMovie,getShow,getSeason,findId,poster,tmdb} from "./js/tmdb.js";
+import {getMovie,getShow,getSeason,findId,poster} from "./js/tmdb.js";
 import {SourceStore} from "./js/sources.js";
 import {createPlayer} from "./js/player.js";
 import {CONFIG} from "./js/config.js";
@@ -114,8 +96,6 @@ let episodeNo=Math.max(1,Number(params.get("e"))||1);
 let currentPlayer=null;
 let currentSources=[];
 let titleData=null;
-let regions={};
-let selectedRegion="*";
 let sourceStore=null;
 const ui=CONFIG.ui||"ar";
 document.documentElement.lang=ui;
@@ -232,71 +212,6 @@ ${data.poster_path?`<img class="poster" src="${esc(poster(data.poster_path,"w342
 </div>`;
 }
 
-/* Availability */
-function regionName(code,names,fallback){
-try{return names.of(code)||fallback[code]||code}
-catch{return fallback[code]||code}
-}
-function renderProviders(){
-const select=$("regionSelect");
-const out=$("providerResults");
-const codes=Object.keys(regions).filter(code=>regions[code]&&["flatrate","free","ads","rent","buy"].some(k=>regions[code][k]?.length));
-if(!codes.length){
-out.innerHTML='<div class="empty">لا توجد بيانات توفر مسجلة لهذا العمل.</div>';
-return;
-}
-const fallback={};
-const names=new Intl.DisplayNames([ui==="ar"?"ar":(CONFIG.lang||"en-US")],{type:"region"});
-codes.sort((a,b)=>regionName(a,names,fallback).localeCompare(regionName(b,names,fallback)));
-const browser=(navigator.language.split("-")[1]||"").toUpperCase();
-if(selectedRegion==="*"&&codes.includes(browser))selectedRegion=browser;
-select.innerHTML='<option value="*">كل الدول المتاحة ('+codes.length+')</option>'+
-codes.map(code=>`<option value="${esc(code)}">${esc(regionName(code,names,fallback))}</option>`).join("");
-const categories=[["flatrate","اشتراك"],["free","مجاني"],["ads","مجاني مع إعلانات"],["rent","إيجار"],["buy","شراء"]];
-const renderRegion=code=>{
-const data=regions[code];
-if(!data)return "";
-const groups=categories.map(([key,label])=>{
-const items=data[key]||[];
-if(!items.length)return "";
-const unique=[...new Map(items.map(p=>[p.provider_id,p])).values()];
-return `<div class="group"><div class="group-label">${label}</div><div class="chips">
-${unique.map(p=>`<span class="chip">${p.logo_path?`<img src="https://image.tmdb.org/t/p/w92${esc(p.logo_path)}" alt="" loading="lazy">`:""}${esc(p.provider_name)}</span>`).join("")}
-</div></div>`;
-}).join("");
-if(!groups)return "";
-return `<div class="region"><h3>${esc(regionName(code,names,fallback))}</h3>${groups}
-${data.link?`<a href="${esc(data.link)}" target="_blank" rel="noopener">عرض خيارات المشاهدة الرسمية ↗</a>`:""}</div>`;
-};
-const draw=()=>{
-const html=selectedRegion==="*"?codes.map(renderRegion).join(""):renderRegion(selectedRegion);
-out.innerHTML=html||'<div class="empty">لا توجد منصات مسجلة لهذه الدولة.</div>';
-};
-select.onchange=()=>{
-selectedRegion=select.value;
-try{localStorage.setItem("cm-reg",selectedRegion)}catch{}
-draw();
-};
-try{
-const saved=localStorage.getItem("cm-reg");
-if(saved&&(saved==="*"||codes.includes(saved)))selectedRegion=saved;
-select.value=selectedRegion;
-}catch{}
-draw();
-}
-async function loadAvailability(){
-$("availability").hidden=false;
-try{
-const path=type==="tv"?`/tv/${id}/watch/providers`:`/movie/${id}/watch/providers`;
-const result=await tmdb(path,{language:"en-US"});
-regions=result.results||{};
-renderProviders();
-}catch(error){
-console.warn("Availability request failed:",error);
-$("providerResults").innerHTML='<div class="empty">تعذّر جلب أماكن التوفر الآن.</div>';
-}
-}
-
 /* Seasons and episodes */
 async function loadSeason(){
 const data=await getSeason(id,seasonNo);
@@ -356,7 +271,6 @@ ${esc(s.name||`الموسم ${s.season_number}`)}
 </button>`).join("");
 await loadSeason();
 }
-loadAvailability();
 }
 initialize().catch(error=>{
 console.error("CINEMIND_X watch error:",error);
