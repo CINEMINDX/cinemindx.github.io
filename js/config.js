@@ -5,15 +5,14 @@ const ls = (key) => {
 
 const LANGUAGES = {
   ar: "ar",
-  en: "en-US",
-  fr: "fr-FR",
-  es: "es-ES",
-  tr: "tr-TR",
-  fa: "fa-IR"
+  en: "en-US"
 };
 
-const saved = ls("cm-lang");
-const ui = Object.prototype.hasOwnProperty.call(LANGUAGES, saved) ? saved : "ar";
+let saved = ls("cm-lang");
+if (!saved) {
+  try { saved = JSON.parse(ls("cmx-set") || "{}").lang; } catch {}
+}
+const ui = saved === "en" ? "en" : "ar";
 
 export const CONFIG = {
   tmdbKey: ls("cm-key") || "14169778c1429a0057cc2e019e83b463",
