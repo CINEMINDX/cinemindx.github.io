@@ -138,7 +138,7 @@ dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);co
  <div class="st"><div class="sd"><button class="on" data-i18n="tabFav">♥ المفضلة والمحفوظ</button><button data-i18n="tabDisplay">⚙ العرض واللغة</button><button data-i18n="tabNotif">🔔 الإشعارات</button><button data-i18n="tabParent">🔒 الرقابة الأبوية</button></div>
   <div>
    <div class="pn"><h3 data-i18n="favHeading">♥ المفضلة والمحفوظ</h3><p data-i18n="favSub">الأعمال اللي سجّلتها أو حفظتها.</p><div class="fb" style="margin:0 0 6px"><button class="pill on" data-i18n="all">الكل</button><button class="pill" data-i18n="movies">أفلام</button><button class="pill" data-i18n="series">مسلسلات</button></div><div id="fv"></div></div>
-   <div class="pn"><h3 data-i18n="dispHeading">العرض واللغة</h3><label><span data-i18n="langField">لغة الموقع والمحتوى</span><select id="langSelect"><option value="ar">العربية</option><option value="en">English</option></select></label><label><span data-i18n="qualField">الجودة المفضلة</span><select id="qualSelect"><option data-i18n="qualAuto">تلقائي</option><option>1080p</option><option>720p</option></select></label></div>
+   <div class="pn"><h3 data-i18n="dispHeading">العرض واللغة</h3><label><span data-i18n="langField">لغة الموقع والمحتوى</span><select id="langSelect"><option value="ar">العربية</option><option value="en">English</option></select></label><label><span data-i18n="qualField">الجودة المفضلة</span><select id="qualSelect"><option data-i18n="qualAuto">تلقائي</option><option>1080p</option><option>720p</option></select></label><label><span data-i18n="ytKeyField">مفتاح YouTube API (للسيرفر العربي)</span><input id="ytKeySet" type="password" dir="ltr" placeholder="AIza..." style="width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:6px 0 6px"></label><small data-i18n="ytKeyNote" style="color:var(--mute);display:block;font-size:.78rem">اختياري: لتفعيل البحث التلقائي داخل السيرفر العربي في صفحة المشاهدة (يُحفظ في متصفحك فقط).</small></div>
    <div class="pn"><h3 data-i18n="notifHeading">الإشعارات</h3><div class="tg"><span data-i18n="notifNew">إضافات جديدة</span><button class="sw on" type="button"></button></div><div class="tg"><span data-i18n="notifRem">تذكير بقائمة المشاهدة</span><button class="sw" type="button"></button></div></div>
    <div class="pn"><h3 data-i18n="parentHeading">الرقابة الأبوية</h3><div class="tg"><span data-i18n="parentHide">إخفاء محتوى +18</span><button class="sw" type="button"></button></div></div>
   </div></div>
@@ -180,6 +180,7 @@ var I18N={
     tabFav:'♥ المفضلة والمحفوظ',tabDisplay:'⚙ العرض واللغة',tabNotif:'🔔 الإشعارات',tabParent:'🔒 الرقابة الأبوية',
     favHeading:'♥ المفضلة والمحفوظ',favSub:'الأعمال اللي سجّلتها أو حفظتها.',
     dispHeading:'العرض واللغة',langField:'لغة الموقع والمحتوى',qualField:'الجودة المفضلة',qualAuto:'تلقائي',
+    ytKeyField:'مفتاح YouTube API (للسيرفر العربي)',ytKeyNote:'اختياري: لتفعيل البحث التلقائي داخل السيرفر العربي في صفحة المشاهدة (يُحفظ في متصفحك فقط).',
     notifHeading:'الإشعارات',notifNew:'إضافات جديدة',notifRem:'تذكير بقائمة المشاهدة',
     parentHeading:'الرقابة الأبوية',parentHide:'إخفاء محتوى +18',
     watch:'مشاهدة',trailer:'التريلر',noTrailer:'ما في تريلر',save:'حفظ',saved:'محفوظ',close:'إغلاق',
@@ -205,6 +206,7 @@ var I18N={
     tabFav:'♥ Favorites & Saved',tabDisplay:'⚙ Display & Language',tabNotif:'🔔 Notifications',tabParent:'🔒 Parental Controls',
     favHeading:'♥ Favorites & Saved',favSub:'Titles you bookmarked or saved.',
     dispHeading:'Display & Language',langField:'Site & Content Language',qualField:'Preferred Quality',qualAuto:'Auto',
+    ytKeyField:'YouTube API Key (Arabic Server)',ytKeyNote:'Optional: enables automatic search inside the Arabic Server on the watch page (saved locally in your browser).',
     notifHeading:'Notifications',notifNew:'New Releases',notifRem:'Watchlist Reminders',
     parentHeading:'Parental Controls',parentHide:'Hide +18 Content',
     watch:'Watch',trailer:'Trailer',noTrailer:'No trailer',save:'Save',saved:'Saved',close:'Close',
@@ -380,6 +382,14 @@ function setLang(c){
 langSelect.value=lang;
 langSelect.onchange=function(){setLang(this.value)};
 qualSelect.selectedIndex=S.quality||0;qualSelect.onchange=function(){S.quality=this.selectedIndex;save()};
+var ytKeySet=$('#ytKeySet');
+if(ytKeySet){
+  try{ytKeySet.value=localStorage.getItem('cm-yt-key')||''}catch(e){}
+  ytKeySet.onchange=function(){
+    var v=this.value.trim();
+    try{if(v)localStorage.setItem('cm-yt-key',v);else localStorage.removeItem('cm-yt-key')}catch(e){}
+  };
+}
 
 var langWrap=$('#langWrap'),langBtn=$('#langBtn'),langMenu=$('#langMenu');
 function closeLangMenu(){langWrap.classList.remove('open');langBtn.setAttribute('aria-expanded','false')}
