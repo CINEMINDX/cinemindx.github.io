@@ -17,6 +17,9 @@ button:disabled{opacity:.45;cursor:default}.hero{margin:12px 0 18px}.hero h1{col
 .card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#21190d}.card-info{padding:9px}.card-title{font-size:14px;line-height:1.6;font-weight:bold}.card-meta{font-size:12px;color:var(--muted);margin-top:5px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin:16px 0}
 .detail{display:grid;grid-template-columns:150px 1fr;gap:16px}.detail img{width:100%;border-radius:10px}.detail h2{color:var(--gold);margin:0 0 8px}.muted{color:var(--muted);line-height:1.8}.season-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.season-list button.active{background:#39280e;border-color:var(--gold)}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-top:10px}
+.ep-num{padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:#171109;color:var(--text);font-weight:700;font-size:.98rem;text-align:center;cursor:pointer}
+.ep-num:hover{border-color:var(--gold);color:var(--gold)}
 .episode{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:11px 0;border-top:1px solid #332713;cursor:pointer}.episode img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#21190d}.episode h3{font-size:14px;margin:0 0 5px;color:var(--gold)}.episode p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}
 #status{padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);margin:12px 0;line-height:1.8}.hidden{display:none!important}.pager{display:flex;justify-content:center;gap:12px;align-items:center;margin:20px 0}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
@@ -50,34 +53,79 @@ body{background:radial-gradient(ellipse at 50% -20%,rgba(181,135,49,.14),transpa
 </div>
 <script type="module">
 const $=id=>document.getElementById(id);
-const LANG={ar:"ar-SA",en:"en-US",fr:"fr-FR",es:"es-ES",tr:"tr-TR",fa:"fa-IR"};
-let apiKey="14169778c1429a0057cc2e019e83b463",lang="ar-SA";
-try{apiKey=localStorage.getItem("cm-key")||apiKey;lang=LANG[localStorage.getItem("cm-lang")]||lang}catch{}
+const LANG={ar:"ar-SA",en:"en-US"};
+let apiKey="14169778c1429a0057cc2e019e83b463",ui="ar",lang="ar-SA";
+try{
+  apiKey=localStorage.getItem("cm-key")||apiKey;
+  let saved=localStorage.getItem("cm-lang");
+  if(!saved)saved=JSON.parse(localStorage.getItem("cmx-set")||"{}").lang;
+  ui=saved==="en"?"en":"ar";
+  lang=LANG[ui];
+}catch{}
+const T={
+  ar:{
+    pageTitle:"المسلسلات العالمية | CINEMIND_X",backHome:"العودة للمكتبة الرئيسية",heroTitle:"المسلسلات العالمية",
+    heroDesc:"اكتشف المسلسلات، تصفّح المواسم، وافتح أي حلقة. البيانات والصور تُجلب تلقائياً من TMDB.",
+    searchPh:"ابحث عن أي مسلسل بالاسم...",searchBtn:"بحث",loading:"جاري تحميل المسلسلات...",
+    results:"نتائج البحث",popular:"المسلسلات الشائعة",prev:"السابق",next:"التالي",backList:"← رجوع للقائمة",
+    seasons:"المواسم",season:n=>`الموسم ${n}`,episode:n=>`الحلقة ${n}`,loadingEps:"جاري تحميل الحلقات...",
+    noEps:"لا توجد حلقات مسجلة لهذا الموسم.",openWatch:"فتح صفحة المشاهدة",chooseHint:"اختر أي مسلسل لعرض مواسمه وحلقاته.",
+    empty:"ماكو نتائج بهالصفحة.",errPrefix:"تعذر جلب البيانات: ",footer:"© CINEMIND_X — السينما بعين مختلفة",
+    untitled:"بدون عنوان",series:"مسلسل",noOverview:"لا يتوفر ملخص حالياً.",
+    seasonsLoaded:(d,t)=>`تم تحميل ${d} من ${t} موسم.`,seasonsDone:t=>`اكتمل تحميل جميع المواسم (${t}).`,
+    noSeasons:"لا توجد مواسم مسجلة لهذا المسلسل في TMDB.",loadingShow:"جاري تحميل معلومات المسلسل والمواسم..."
+  },
+  en:{
+    pageTitle:"Global Series | CINEMIND_X",backHome:"Back to Library",heroTitle:"Global Series",
+    heroDesc:"Discover series, browse seasons, and open any episode. Metadata and artwork come from TMDB.",
+    searchPh:"Search any series by name...",searchBtn:"Search",loading:"Loading series...",
+    results:"Search Results",popular:"Popular Series",prev:"Previous",next:"Next",backList:"← Back to List",
+    seasons:"Seasons",season:n=>`Season ${n}`,episode:n=>`Episode ${n}`,loadingEps:"Loading episodes...",
+    noEps:"No episodes found for this season.",openWatch:"Open Watch Page",chooseHint:"Select a series to browse its seasons and episodes.",
+    empty:"No results on this page.",errPrefix:"Failed to load data: ",footer:"© CINEMIND_X — Cinema from a different lens",
+    untitled:"Untitled",series:"Series",noOverview:"No overview available.",
+    seasonsLoaded:(d,t)=>`Loaded ${d} of ${t} seasons.`,seasonsDone:t=>`Loaded all seasons (${t}).`,
+    noSeasons:"No seasons found for this series on TMDB.",loadingShow:"Loading series details and seasons..."
+  }
+}[ui];
+document.documentElement.lang=ui;
+document.documentElement.dir=ui==="ar"?"rtl":"ltr";
+document.title=T.pageTitle;
+document.querySelector("header .btn").textContent=T.backHome;
+document.querySelector(".hero h1").textContent=T.heroTitle;
+document.querySelector(".hero p").textContent=T.heroDesc;
+$("query").placeholder=T.searchPh;
+document.querySelector("#searchForm button").textContent=T.searchBtn;
+$("prev").textContent=T.prev;
+$("next").textContent=T.next;
+$("backToList").textContent=T.backList;
+document.querySelector("#details .panel:nth-child(2) h2").textContent=T.seasons;
+document.querySelector("footer").textContent=T.footer;
 const cache=new Map();let page=1,mode="popular",currentShow=null,currentSeason=null;
 async function api(path,params={}){const u=new URL("https://api.themoviedb.org/3"+path);u.searchParams.set("api_key",apiKey);u.searchParams.set("language",lang);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const key=u.toString();if(cache.has(key))return cache.get(key);const r=await fetch(key);if(!r.ok)throw Error("TMDB "+r.status);const d=await r.json();cache.set(key,d);return d}
 function msg(s){$("status").textContent=s;$("status").classList.remove("hidden")}
 function img(path,size="w342"){return path?"https://image.tmdb.org/t/p/"+size+path:""}
-function card(show){const el=document.createElement("article");el.className="card";const poster=document.createElement("img");poster.loading="lazy";poster.alt=show.name||"";poster.src=img(show.poster_path);const info=document.createElement("div");info.className="card-info";const title=document.createElement("div");title.className="card-title";title.textContent=show.name||"بدون عنوان";const meta=document.createElement("div");meta.className="card-meta";meta.textContent=[(show.first_air_date||"").slice(0,4),show.vote_average?"⭐ "+show.vote_average.toFixed(1):""].filter(Boolean).join(" • ");info.append(title,meta);el.append(poster,info);el.addEventListener("click",()=>openShow(show.id));return el}
-async function loadList(){$("details").classList.add("hidden");$("catalog").classList.remove("hidden");$("catalogTitle").textContent=mode==="search"?"نتائج البحث":"المسلسلات الشائعة";$("shows").replaceChildren();msg("جاري تحميل المسلسلات...");try{const data=mode==="search"?await api("/search/tv",{query:$("query").value.trim(),page}):await api("/tv/popular",{page});for(const s of data.results||[])$("shows").append(card(s));$("pageLabel").textContent=page+" / "+(data.total_pages||1);$("prev").disabled=page<=1;$("next").disabled=page>=(data.total_pages||1);msg(data.results?.length?"اختر أي مسلسل لعرض مواسمه وحلقاته.":"ماكو نتائج بهالصفحة.");}catch(e){msg("تعذر جلب البيانات: "+e.message+" — تأكد من اتصال الإنترنت ومفتاح TMDB.")}}
+function card(show){const el=document.createElement("article");el.className="card";const poster=document.createElement("img");poster.loading="lazy";poster.alt=show.name||"";poster.src=img(show.poster_path);const info=document.createElement("div");info.className="card-info";const title=document.createElement("div");title.className="card-title";title.textContent=show.name||T.untitled;const meta=document.createElement("div");meta.className="card-meta";meta.textContent=[(show.first_air_date||"").slice(0,4),show.vote_average?"⭐ "+show.vote_average.toFixed(1):""].filter(Boolean).join(" • ");info.append(title,meta);el.append(poster,info);el.addEventListener("click",()=>openShow(show.id));return el}
+async function loadList(){$("details").classList.add("hidden");$("catalog").classList.remove("hidden");$("catalogTitle").textContent=mode==="search"?T.results:T.popular;$("shows").replaceChildren();msg(T.loading);try{const data=mode==="search"?await api("/search/tv",{query:$("query").value.trim(),page}):await api("/tv/popular",{page});for(const s of data.results||[])$("shows").append(card(s));$("pageLabel").textContent=page+" / "+(data.total_pages||1);$("prev").disabled=page<=1;$("next").disabled=page>=(data.total_pages||1);msg(data.results?.length?T.chooseHint:T.empty);}catch(e){msg(T.errPrefix+e.message)}}
 async function openShow(id){
-  msg("جاري تحميل معلومات المسلسل والمواسم...");
+  msg(T.loadingShow);
   try{
     const s=await api("/tv/"+id);
     currentShow=s;currentSeason=null;
     $("catalog").classList.add("hidden");
     $("details").classList.remove("hidden");
     $("detailPoster").src=img(s.poster_path,"w500");
-    $("detailTitle").textContent=s.name||"مسلسل";
-    $("detailMeta").textContent=[(s.first_air_date||"").slice(0,4),s.vote_average?"⭐ "+s.vote_average.toFixed(1)+"/10":"",s.number_of_seasons?s.number_of_seasons+" موسم":"",s.number_of_episodes?s.number_of_episodes+" حلقة":""].filter(Boolean).join(" • ");
-    $("detailOverview").textContent=s.overview||"لا يتوفر ملخص حالياً.";
-    const seasons=(s.seasons||[]).filter(x=>x.season_number>=0);
+    $("detailTitle").textContent=s.name||T.series;
+    $("detailMeta").textContent=[(s.first_air_date||"").slice(0,4),s.vote_average?"⭐ "+s.vote_average.toFixed(1)+"/10":"",s.number_of_seasons?`${s.number_of_seasons} ${ui==="ar"?"موسم":"seasons"}`:"",s.number_of_episodes?`${s.number_of_episodes} ${ui==="ar"?"حلقة":"episodes"}`:""].filter(Boolean).join(" • ");
+    $("detailOverview").textContent=s.overview||T.noOverview;
+    const seasons=(s.seasons||[]).filter(x=>x.season_number>0);
     const box=$("seasons");box.replaceChildren();
     $("episodes").replaceChildren();
-    $("seasonInfo").textContent="سيتم عرض حلقات جميع المواسم أدناه...";
+    $("seasonInfo").textContent="";
     $("episodeInfo").classList.add("hidden");
     seasons.forEach(season=>{
       const b=document.createElement("button");
-      b.textContent=season.name+" ("+season.episode_count+")";
+      b.textContent=T.season(season.season_number);
       b.addEventListener("click",()=>{
         const target=document.getElementById("season-"+season.season_number);
         if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
@@ -85,18 +133,18 @@ async function openShow(id){
       box.append(b);
     });
     if(!seasons.length){
-      $("seasonInfo").textContent="لا توجد مواسم مسجلة لهذا المسلسل في TMDB.";
+      $("seasonInfo").textContent=T.noSeasons;
     }else{
       let done=0;
       await Promise.all(seasons.map(async season=>{
         await loadSeason(season.season_number, true);
         done++;
-        $("seasonInfo").textContent="تم تحميل "+done+" من "+seasons.length+" موسم.";
+        $("seasonInfo").textContent=T.seasonsLoaded(done,seasons.length);
       }));
-      $("seasonInfo").textContent="اكتمل تحميل جميع المواسم والحلقات ("+seasons.length+" موسم).";
+      $("seasonInfo").textContent=T.seasonsDone(seasons.length);
     }
     window.scrollTo({top:0,behavior:"smooth"});
-  }catch(e){msg("تعذر تحميل المسلسل: "+e.message+" — تحقق من اتصال الإنترنت ومفتاح TMDB.")}
+  }catch(e){msg(T.errPrefix+e.message)}
 }
 async function loadSeason(n, keepAll=false){
   if(!currentShow)return;
@@ -109,29 +157,29 @@ async function loadSeason(n, keepAll=false){
   group.id="season-"+n;
   const heading=document.createElement("h3");
   heading.style.color="var(--gold)";
-  heading.textContent="الموسم "+n;
+  heading.textContent=T.season(n);
   const list=document.createElement("div");
-  list.textContent="جاري تحميل الحلقات...";
+  list.className="ep-grid";
+  list.textContent=T.loadingEps;
   group.append(heading,list);
   holder.append(group);
   try{
     const data=await api("/tv/"+currentShow.id+"/season/"+n);
-    heading.textContent=(data.name||("الموسم "+n))+" — "+(data.episodes?.length||0)+" حلقة";
+    heading.textContent=T.season(n);
     list.replaceChildren();
     for(const ep of data.episodes||[]){
-      const row=document.createElement("article");row.className="episode";
-      const image=document.createElement("img");image.loading="lazy";image.alt=ep.name||"";image.src=img(ep.still_path,"w300");
-      const info=document.createElement("div");
-      const h=document.createElement("h3");h.textContent="الحلقة "+ep.episode_number+" — "+(ep.name||"بدون عنوان");
-      const p=document.createElement("p");p.textContent=ep.overview||"لا يتوفر ملخص لهذه الحلقة.";
-      info.append(h,p);row.append(image,info);
-      row.addEventListener("click",()=>showEpisode(ep,n));
-      list.append(row);
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="ep-num";
+      btn.textContent=String(ep.episode_number);
+      btn.setAttribute("aria-label",T.episode(ep.episode_number));
+      btn.addEventListener("click",()=>showEpisode(ep,n));
+      list.append(btn);
     }
-    if(!data.episodes?.length)list.textContent="لا توجد حلقات مسجلة لهذا الموسم.";
-  }catch(e){list.textContent="تعذر تحميل الحلقات: "+e.message;}
+    if(!data.episodes?.length){list.className="muted";list.textContent=T.noEps;}
+  }catch(e){list.className="muted";list.textContent=T.errPrefix+e.message;}
 }
-function showEpisode(ep, seasonNo=currentSeason){const box=$("episodeInfo");box.classList.remove("hidden");box.replaceChildren();const h=document.createElement("h2");h.style.color="var(--gold)";h.textContent=ep.name||("الحلقة "+ep.episode_number);const p=document.createElement("p");p.className="muted";p.textContent="المسلسل: "+currentShow.name+" • الموسم "+seasonNo+" • الحلقة "+ep.episode_number+" • "+(ep.air_date||"");const overview=document.createElement("p");overview.className="muted";overview.textContent=ep.overview||"لا يتوفر ملخص لهذه الحلقة.";const watch=document.createElement("a");watch.className="btn";watch.href="./watch.html?type=tv&id="+currentShow.id+"&season="+seasonNo+"&episode="+ep.episode_number;watch.textContent="فتح صفحة المشاهدة";box.append(h,p,overview,watch);box.scrollIntoView({behavior:"smooth",block:"center"})}
+function showEpisode(ep, seasonNo=currentSeason){const box=$("episodeInfo");box.classList.remove("hidden");box.replaceChildren();const h=document.createElement("h2");h.style.color="var(--gold)";h.textContent=T.episode(ep.episode_number);const watch=document.createElement("a");watch.className="btn";watch.href="./watch.html?type=tv&id="+currentShow.id+"&s="+seasonNo+"&e="+ep.episode_number;watch.textContent=T.openWatch;box.append(h,watch);box.scrollIntoView({behavior:"smooth",block:"center"})}
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();if(!$("query").value.trim())return;page=1;mode="search";loadList()});
 $("prev").addEventListener("click",()=>{if(page>1){page--;loadList()}});
 $("next").addEventListener("click",()=>{page++;loadList()});
