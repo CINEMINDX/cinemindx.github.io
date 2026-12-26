@@ -10,77 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#090807;--panel:#12100d;--gold:#d4a64a;--gold2:#f0d18a;--text:#f4eee3;--muted:#a99b84;--line:#3a2c19}
-*{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#21180d 0,transparent 48%),var(--bg);color:var(--text);font-family:Cairo,Tahoma,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
-a{color:var(--gold2);text-decoration:none}
-button,select{font:inherit;color:var(--text);background:#17120c;border:1px solid var(--line);border-radius:10px;padding:9px 13px}
-button{cursor:pointer}
-button:hover,select:focus{border-color:var(--gold)}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.65;cursor:not-allowed}
-.wrap{max-width:1050px;margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 13px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.top-actions{display:flex;align-items:center;gap:10px}
-.lang-wrap{position:relative}
-.lang-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;padding:7px 12px;font-size:.84rem}
-.lang-btn .chev{font-size:.7rem;opacity:.8;transition:transform .2s}
-.lang-wrap.open .lang-btn .chev{transform:rotate(180deg)}
-.lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:148px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#14100c;box-shadow:0 16px 36px rgba(0,0,0,.65);z-index:60;display:none;flex-direction:column;gap:4px}
-.lang-wrap.open .lang-menu{display:flex}
-.lang-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:.86rem;font-weight:700;text-align:start}
-.lang-menu button:hover{background:#1f1912;border-color:var(--line);color:var(--gold2)}
-.lang-menu button.active{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477}
-.brand{font:800 1.35rem Cinzel,serif;letter-spacing:.09em;background:linear-gradient(90deg,var(--gold2),#b47b24);color:transparent;background-clip:text;-webkit-background-clip:text}
-.back{font-size:.88rem}
-.player-card{background:#050403;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 14px 40px #0008}
-.player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;background:#100d09;border-bottom:1px solid var(--line)}
-.player-head strong{color:var(--gold2);font-size:.94rem}
-.player-head span{color:var(--muted);font-size:.78rem}
-.player{aspect-ratio:16/9;min-height:190px;display:grid;place-items:center;background:#000;position:relative;overflow:hidden;overscroll-behavior:contain}
-.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;min-height:190px;border:0;background:#000}
-.state{max-width:600px;text-align:center;padding:24px;color:var(--muted);line-height:1.9}
-.state b{display:block;color:var(--gold2);font-size:1rem;margin-bottom:5px}
-.state small{display:block;color:var(--muted);font-size:.78rem}
-.sources{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
-.sources button.active,.episode.active,.season.active{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477;font-weight:800}
-.sources button.unavailable{border-style:dashed;color:var(--muted)}
-.notice{color:var(--gold2);font-size:.84rem;min-height:1.4em;padding:0 2px}
-.details{display:grid;grid-template-columns:155px 1fr;gap:18px;margin:18px 0 24px;align-items:start}
-.poster{width:100%;border:1px solid var(--line);border-radius:12px;display:block;background:#16110d}
-.title{margin:0 0 7px;color:var(--gold2);font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.45}
-.meta{color:var(--muted);font-size:.83rem;line-height:1.8}
-.overview{line-height:1.9;color:#ddd2bf;margin:10px 0 0;font-size:.92rem}
-.section{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15110c,#0f0d0a);padding:14px;margin:14px 0 20px}
-.section h2{margin:0 0 7px;color:var(--gold2);font-size:1.05rem}
-.hint{font-size:.78rem;color:var(--muted);line-height:1.8}
-.seasons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.arabic-panel{margin:10px 0 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#16120c,#0f0c08);padding:13px}
-.arabic-panel[hidden]{display:none}
-.arabic-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.arabic-head strong{color:var(--gold2);font-size:.95rem}
-.arabic-head button{padding:5px 10px;font-size:.78rem;border-radius:999px}
-.arabic-search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.arabic-search input{flex:1;min-width:190px;font:inherit;color:var(--text);background:#0d0a07;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
-.arabic-search input:focus{outline:none;border-color:var(--gold)}
-.arabic-btn-gold{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477;font-weight:800}
-.arabic-btn-link{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.86rem;background:#17120c;color:var(--gold2)}
-.arabic-btn-link:hover{border-color:var(--gold)}
-.arabic-keybox{border:1px dashed var(--line);border-radius:11px;padding:11px;margin:8px 0 10px;background:#100d09}
-.arabic-keybox[hidden]{display:none}
-.arabic-keybox .hint{margin-bottom:8px}
-.arabic-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin-top:10px}
-.arabic-item{display:flex;gap:9px;align-items:center;text-align:start;padding:7px;border-radius:11px;border:1px solid var(--line);background:#120f0b;width:100%}
-.arabic-item:hover{border-color:var(--gold)}
-.arabic-item.active{border-color:#e8c477;background:rgba(212,166,74,.16)}
-.arabic-item img{width:76px;height:44px;object-fit:cover;border-radius:7px;flex:none;background:#000}
-.arabic-item-txt{min-width:0;flex:1}
-.arabic-item-txt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.78rem;line-height:1.35;color:var(--text)}
-.arabic-item-txt small{display:block;color:var(--muted);font-size:.7rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-.episode{text-align:center;line-height:1;padding:12px 6px;font-weight:700;font-size:1rem;min-width:48px}
-.empty{padding:12px;text-align:center;color:var(--muted);font-size:.86rem}
-.footer{padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.76rem;border-top:1px solid var(--line);margin-top:25px}
+a{color:var(--gold2);text-decoration:none}button,select{font:inherit;color:var(--text);background:#17120c;border:1px solid var(--line);border-radius:10px;padding:9px 13px}button{cursor:pointer}button:hover,select:focus{border-color:var(--gold)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.65;cursor:not-allowed}
+.wrap{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 13px;border-bottom:1px solid var(--line);margin-bottom:16px}.top-actions{display:flex;align-items:center;gap:10px}
+.lang-wrap{position:relative}.lang-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;padding:7px 12px;font-size:.84rem}.lang-btn .chev{font-size:.7rem;opacity:.8;transition:transform .2s}.lang-wrap.open .lang-btn .chev{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:148px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#14100c;box-shadow:0 16px 36px #000a;z-index:60;display:none;flex-direction:column;gap:4px}.lang-wrap.open .lang-menu{display:flex}.lang-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:.86rem;font-weight:700;text-align:start}.lang-menu button:hover{background:#1f1912;border-color:var(--line);color:var(--gold2)}.lang-menu button.active{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477}
+.brand{font:800 1.35rem Cinzel,serif;letter-spacing:.09em;background:linear-gradient(90deg,var(--gold2),#b47b24);color:transparent;background-clip:text;-webkit-background-clip:text}.back{font-size:.88rem}
+.player-card{background:#050403;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 14px 40px #0008}.player-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;background:#100d09;border-bottom:1px solid var(--line)}.player-head strong{color:var(--gold2);font-size:.94rem}.player-head span{color:var(--muted);font-size:.78rem}
+.player{aspect-ratio:16/9;min-height:190px;display:grid;place-items:center;background:#000;position:relative;overflow:hidden;overscroll-behavior:contain}.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;min-height:190px;border:0;background:#000}
+.state{max-width:600px;text-align:center;padding:24px;color:var(--muted);line-height:1.9}.state b{display:block;color:var(--gold2);font-size:1rem;margin-bottom:5px}.state small{display:block;color:var(--muted);font-size:.78rem}
+.sources{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}.sources button.active,.episode.active,.season.active{background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;border-color:#e8c477;font-weight:800}.notice{color:var(--gold2);font-size:.84rem;min-height:1.4em;padding:0 2px}
+.details{display:grid;grid-template-columns:155px 1fr;gap:18px;margin:18px 0 24px;align-items:start}.poster{width:100%;border:1px solid var(--line);border-radius:12px;display:block;background:#16110d}.title{margin:0 0 7px;color:var(--gold2);font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.45}.meta{color:var(--muted);font-size:.83rem;line-height:1.8}.overview{line-height:1.9;color:#ddd2bf;margin:10px 0 0;font-size:.92rem}
+.section{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15110c,#0f0d0a);padding:14px;margin:14px 0 20px}.section h2{margin:0 0 7px;color:var(--gold2);font-size:1.05rem}.hint{font-size:.78rem;color:var(--muted);line-height:1.8}.seasons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.episode{text-align:center;line-height:1;padding:12px 6px;font-weight:700;font-size:1rem;min-width:48px}.empty{padding:12px;text-align:center;color:var(--muted);font-size:.86rem}
+.shahid-link{display:inline-flex;align-items:center;justify-content:center;margin-top:13px;padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#f0d18a,#b98532);color:#171006;font-weight:800;border:1px solid #e8c477}.footer{padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.76rem;border-top:1px solid var(--line);margin-top:25px}
 @media(max-width:600px){body{padding-left:10px;padding-right:10px}.details{grid-template-columns:105px 1fr;gap:12px}.episodes{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}.section{padding:12px}.top{padding-top:13px}}
 </style>
 </head>
@@ -94,54 +37,24 @@ button:disabled{opacity:.65;cursor:not-allowed}
 <div class="lang-menu" id="langMenu" role="menu">
 <button type="button" role="menuitem" data-lang="ar"><span>العربية</span><span class="ck">✓</span></button>
 <button type="button" role="menuitem" data-lang="en"><span>English</span><span class="ck"></span></button>
-</div>
-</div>
+</div></div>
 <a class="back" id="backLink" href="./">← الرجوع للمكتبة</a>
-</div>
-</header>
+</div></header>
 <main>
 <section class="player-card" aria-label="CINEMIND_X Player">
-<div class="player-head">
-<strong id="playerTitle">مشغّل CINEMIND_X</strong>
-<span id="playerStatus">جارٍ تجهيز المشغّل…</span>
-</div>
-<div class="player" id="player">
-<div class="state"><b id="loadHead">جارٍ تحميل بيانات العمل</b><small id="loadSub">يرجى الانتظار…</small></div>
-</div>
+<div class="player-head"><strong id="playerTitle">مشغّل CINEMIND_X</strong><span id="playerStatus">جارٍ تجهيز المشغّل…</span></div>
+<div class="player" id="player"><div class="state"><b id="loadHead">جارٍ تحميل بيانات العمل</b><small id="loadSub">يرجى الانتظار…</small></div></div>
 </section>
 <div class="sources" id="sources"></div>
 <div class="notice" id="notice" aria-live="polite"></div>
-<section class="arabic-panel" id="arabicPanel" hidden>
-<div class="arabic-head">
-<strong id="arabicTitle">السيرفر العربي (YouTube)</strong>
-<button type="button" id="ytKeyToggle">⚙ مفتاح YouTube API</button>
-</div>
-<form class="arabic-search" id="arabicForm">
-<input id="arabicQuery" type="search" placeholder="ابحث عن المسلسل والحلقة..." autocomplete="off">
-<button type="submit" class="arabic-btn-gold" id="arabicSearchBtn">بحث وتشغيل</button>
-<a class="arabic-btn-link" id="ytExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
-</form>
-<div class="arabic-keybox" id="ytKeyBox" hidden>
-<div class="hint" id="ytKeyHint">لتشغيل البحث التلقائي داخل المشغّل مباشرة، أدخل مفتاح YouTube Data API v3 المجاني (يُحفظ في متصفحك فقط).</div>
-<div class="arabic-search" style="margin-bottom:0">
-<input id="ytKeyInput" type="password" dir="ltr" placeholder="AIza...">
-<button type="button" class="arabic-btn-gold" id="ytKeySave">حفظ</button>
-<button type="button" id="ytKeyClear">حذف</button>
-</div>
-</div>
-<div class="arabic-results" id="arabicResults"></div>
-</section>
 <section class="details" id="details" hidden></section>
 <section class="section" id="tvPanel" hidden>
-<h2 id="tvHeading">المواسم والحلقات</h2>
-<div class="hint" id="tvHint">اختر الموسم ثم الحلقة.</div>
-<div class="seasons" id="seasons"></div>
-<div class="episodes" id="episodes"></div>
+<h2 id="tvHeading">المواسم والحلقات</h2><div class="hint" id="tvHint">اختر الموسم ثم الحلقة.</div>
+<div class="seasons" id="seasons"></div><div class="episodes" id="episodes"></div>
 </section>
 </main>
 <footer class="footer" id="watchFooter">CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر.</footer>
 </div>
-
 <script type="module">
 import {getMovie,getShow,getSeason,findId,poster} from "./js/tmdb.js";
 import {SourceStore} from "./js/sources.js";
@@ -155,476 +68,118 @@ const type=params.get("type")==="tv"?"tv":"movie";
 let id=Number(params.get("id"))||0;
 let seasonNo=Math.max(1,Number(params.get("s"))||1);
 let episodeNo=Math.max(1,Number(params.get("e"))||1);
-let currentPlayer=null;
-let currentSources=[];
-let titleData=null;
-let sourceStore=null;
+let currentPlayer=null,currentSources=[],titleData=null,sourceStore=null;
 const ui=CONFIG.ui==="en"?"en":"ar";
-const T={
-  ar:{
-    pageTitle:"CINEMIND_X | مشاهدة",back:"← الرجوع للمكتبة",playerTitle:"مشغّل CINEMIND_X",
-    preparing:"جارٍ تجهيز المشغّل…",loadingTitle:"جارٍ تحميل بيانات العمل",pleaseWait:"يرجى الانتظار…",
-    noSource:"لا يوجد مصدر تشغيل",noSourceLong:"لا يوجد مصدر تشغيل لهذا العمل حالياً",
-    failedAll:"تعذّر تشغيل المصادر",failedAllLong:"لم يعمل أي مصدر",tryOther:"اختر سيرفراً آخر إن توفر.",
-    sourceOf:(i,n)=>`المصدر ${i} من ${n}`,sourceErr:(i,r)=>`تعذّر المصدر ${i}: ${r}`,
-    playFailed:"فشل التشغيل",playFailedLong:"تعذّر تشغيل المصدر",checkLink:"تحقق من الرابط.",
-    playerErr:"حدث خطأ في المشغل",untitled:"بدون عنوان",posterAlt:n=>`بوستر ${n}`,
-    noOverview:"لا يتوفر وصف لهذا العمل حالياً.",
-    tvHeading:"المواسم والحلقات",tvHint:"اختر الموسم ثم الحلقة.",
-    season:n=>`الموسم ${n}`,episode:n=>`الحلقة ${n}`,noEpisodes:"لا توجد حلقات مسجلة لهذا الموسم.",
-    noId:"لم يتم تحديد رقم الفيلم أو المسلسل.",loadErrTitle:"تعذّر تحميل العمل",
-    loadErrHead:"تعذّر تحميل بيانات الفيلم أو المسلسل",loadErrHint:"تأكد من إعدادات TMDB وملفات JavaScript.",
-    arabicServer:"السيرفر العربي",arabicTitle:"السيرفر العربي (بحث وتشغيل عبر YouTube)",
-    arabicPh:"ابحث عن المسلسل أو الحلقة (مثال: ذكريات لا تموت الحلقة 1)",
-    arabicSearch:"بحث وتشغيل",arabicSearching:"جارٍ البحث في السيرفر العربي…",
-    arabicNoKeyHead:"أضف مفتاح YouTube API المجاني للبحث التلقائي داخل المشغّل",
-    arabicNoKeySub:"اضغط زر «مفتاح YouTube API» بالأسفل لإدخال المفتاح، أو اضغط YouTube ↗ لفتح البحث مباشرة.",
-    arabicKeyBtn:"⚙ مفتاح YouTube API",
-    arabicKeyHint:"لتشغيل البحث التلقائي داخل المشغّل مباشرة، أدخل مفتاح YouTube Data API v3 المجاني (يُحفظ في متصفحك فقط، ويمكنك أيضاً وضعه في js/config.js ليعمل لجميع الزوار).",
-    arabicSave:"حفظ",arabicClear:"حذف",arabicSaved:"تم حفظ المفتاح. جارٍ البحث…",
-    arabicNoRes:"لم يتم العثور على نتائج قابلة للتضمين لهذا البحث.",
-    arabicNoResSub:"جرّب تعديل عبارة البحث بالأسفل أو افتح البحث في YouTube مباشرة.",
-    arabicErr:"تعذّر البحث عبر YouTube API",
-    arabicReady:"اكتب اسم العمل والحلقة واضغط «بحث وتشغيل».",
-    ytExt:"فتح في YouTube ↗",
-    langName:"العربية",footer:"CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر."
-  },
-  en:{
-    pageTitle:"CINEMIND_X | Watch",back:"← Back to Library",playerTitle:"CINEMIND_X Player",
-    preparing:"Preparing player…",loadingTitle:"Loading title details",pleaseWait:"Please wait…",
-    noSource:"No stream source",noSourceLong:"No playback source is currently available for this title",
-    failedAll:"Playback failed",failedAllLong:"No source worked",tryOther:"Try selecting another server if available.",
-    sourceOf:(i,n)=>`Source ${i} of ${n}`,sourceErr:(i,r)=>`Source ${i} failed: ${r}`,
-    playFailed:"Playback failed",playFailedLong:"Failed to play source",checkLink:"Check the link.",
-    playerErr:"Player error",untitled:"Untitled",posterAlt:n=>`Poster for ${n}`,
-    noOverview:"No overview available yet.",
-    tvHeading:"Seasons & Episodes",tvHint:"Select a season, then an episode.",
-    season:n=>`Season ${n}`,episode:n=>`Episode ${n}`,noEpisodes:"No episodes found for this season.",
-    noId:"No movie or series ID specified.",loadErrTitle:"Failed to load title",
-    loadErrHead:"Failed to load movie or series data",loadErrHint:"Check TMDB settings and JavaScript files.",
-    arabicServer:"Arabic Server",arabicTitle:"Arabic Server (YouTube Search & Play)",
-    arabicPh:"Search series or episode (e.g. ذكريات لا تموت الحلقة 1)",
-    arabicSearch:"Search & Play",arabicSearching:"Searching Arabic Server…",
-    arabicNoKeyHead:"Add a free YouTube API key to enable auto-search playback",
-    arabicNoKeySub:"Click “YouTube API Key” below to add your key, or click YouTube ↗ to search directly.",
-    arabicKeyBtn:"⚙ YouTube API Key",
-    arabicKeyHint:"To search and play official embeds automatically inside the player, enter a free YouTube Data API v3 key (saved in your browser only, or set youtubeKey in js/config.js for all visitors).",
-    arabicSave:"Save",arabicClear:"Clear",arabicSaved:"Key saved. Searching…",
-    arabicNoRes:"No embeddable videos found for this search.",
-    arabicNoResSub:"Try refining your search query below or open YouTube directly.",
-    arabicErr:"YouTube API search failed",
-    arabicReady:"Enter a title and episode, then click Search & Play.",
-    ytExt:"Open in YouTube ↗",
-    langName:"English",footer:"CINEMIND_X — Cinema from a different lens<br>In black and gold… we tell the story differently."
-  }
-}[ui];
-document.documentElement.lang=ui;
-document.documentElement.dir=ui==="ar"?"rtl":"ltr";
-document.title=T.pageTitle;
-$("backLink").textContent=T.back;
-$("playerTitle").textContent=T.playerTitle;
-$("playerStatus").textContent=T.preparing;
-$("loadHead").textContent=T.loadingTitle;
-$("loadSub").textContent=T.pleaseWait;
-$("tvHeading").textContent=T.tvHeading;
-$("tvHint").textContent=T.tvHint;
-$("arabicTitle").textContent=T.arabicTitle;
-$("arabicQuery").placeholder=T.arabicPh;
-$("arabicSearchBtn").textContent=T.arabicSearch;
-$("ytKeyToggle").textContent=T.arabicKeyBtn;
-$("ytKeyHint").textContent=T.arabicKeyHint;
-$("ytKeySave").textContent=T.arabicSave;
-$("ytKeyClear").textContent=T.arabicClear;
-$("ytExternalLink").textContent=T.ytExt;
-$("watchFooter").innerHTML=T.footer;
-$("langLabel").textContent=T.langName;
-document.querySelectorAll("#langMenu button").forEach(b=>{
-  const on=b.dataset.lang===ui;
-  b.classList.toggle("active",on);
-  b.querySelector(".ck").textContent=on?"✓":"";
-});
+const T=ui==="en"?{
+ pageTitle:"CINEMIND_X | Watch",back:"← Back to Library",playerTitle:"CINEMIND_X Player",preparing:"Preparing player…",loadingTitle:"Loading title details",pleaseWait:"Please wait…",noSource:"No stream source",noSourceLong:"No playback source is currently available for this title",failedAll:"Playback failed",failedAllLong:"No source worked",tryOther:"Try selecting another server if available.",sourceOf:(i,n)=>`Source ${i} of ${n}`,sourceErr:(i,r)=>`Source ${i} failed: ${r}`,playFailed:"Playback failed",playFailedLong:"Failed to play source",checkLink:"Check the link.",playerErr:"Player error",untitled:"Untitled",posterAlt:n=>`Poster for ${n}`,noOverview:"No overview available yet.",tvHeading:"Seasons & Episodes",tvHint:"Select a season, then an episode.",season:n=>`Season ${n}`,episode:n=>`Episode ${n}`,noEpisodes:"No episodes found for this season.",noId:"No movie or series ID specified.",loadErrTitle:"Failed to load title",loadErrHead:"Failed to load movie or series data",loadErrHint:"Check TMDB settings and JavaScript files.",shahid:"Shahid Free",shahidHint:"Open Shahid's official free series page. Free episodes vary by title.",shahidOpen:"Open Shahid ↗",footer:"CINEMIND_X — Cinema from a different lens<br>In black and gold… we tell the story differently."
+}:{
+ pageTitle:"CINEMIND_X | مشاهدة",back:"← الرجوع للمكتبة",playerTitle:"مشغّل CINEMIND_X",preparing:"جارٍ تجهيز المشغّل…",loadingTitle:"جارٍ تحميل بيانات العمل",pleaseWait:"يرجى الانتظار…",noSource:"لا يوجد مصدر تشغيل",noSourceLong:"لا يوجد مصدر تشغيل لهذا العمل حالياً",failedAll:"تعذّر تشغيل المصادر",failedAllLong:"لم يعمل أي مصدر",tryOther:"اختر سيرفراً آخر إن توفر.",sourceOf:(i,n)=>`المصدر ${i} من ${n}`,sourceErr:(i,r)=>`تعذّر المصدر ${i}: ${r}`,playFailed:"فشل التشغيل",playFailedLong:"تعذّر تشغيل المصدر",checkLink:"تحقق من الرابط.",playerErr:"حدث خطأ في المشغل",untitled:"بدون عنوان",posterAlt:n=>`بوستر ${n}`,noOverview:"لا يتوفر وصف لهذا العمل حالياً.",tvHeading:"المواسم والحلقات",tvHint:"اختر الموسم ثم الحلقة.",season:n=>`الموسم ${n}`,episode:n=>`الحلقة ${n}`,noEpisodes:"لا توجد حلقات مسجلة لهذا الموسم.",noId:"لم يتم تحديد رقم الفيلم أو المسلسل.",loadErrTitle:"تعذّر تحميل العمل",loadErrHead:"تعذّر تحميل بيانات الفيلم أو المسلسل",loadErrHint:"تأكد من إعدادات TMDB وملفات JavaScript.",shahid:"شاهد مجاني",shahidHint:"افتح صفحة المسلسلات المجانية الرسمية في شاهد. الحلقات المجانية تختلف حسب العمل.",shahidOpen:"فتح شاهد ومشاهدة الحلقات ↗",footer:"CINEMIND_X — السينما بعين مختلفة<br>بالأسود والذهبي… نروي القصة بشكل آخر."
+};
+document.documentElement.lang=ui;document.documentElement.dir=ui==="ar"?"rtl":"ltr";document.title=T.pageTitle;
+$("backLink").textContent=T.back;$("playerTitle").textContent=T.playerTitle;$("playerStatus").textContent=T.preparing;
+$("loadHead").textContent=T.loadingTitle;$("loadSub").textContent=T.pleaseWait;$("tvHeading").textContent=T.tvHeading;$("tvHint").textContent=T.tvHint;
+$("watchFooter").innerHTML=T.footer;$("langLabel").textContent=ui==="ar"?"العربية":"English";
+document.querySelectorAll("#langMenu button").forEach(b=>{const on=b.dataset.lang===ui;b.classList.toggle("active",on);b.querySelector(".ck").textContent=on?"✓":""});
 const langWrap=$("langWrap"),langBtn=$("langBtn"),langMenu=$("langMenu");
 const closeLangMenu=()=>{langWrap.classList.remove("open");langBtn.setAttribute("aria-expanded","false")};
 langBtn.addEventListener("click",e=>{e.stopPropagation();const o=langWrap.classList.toggle("open");langBtn.setAttribute("aria-expanded",o?"true":"false")});
-langMenu.addEventListener("click",e=>{
-  const b=e.target.closest("button[data-lang]");
-  if(!b)return;
-  const c=b.dataset.lang;
-  if(c===ui){closeLangMenu();return}
-  try{
-    localStorage.setItem("cm-lang",c);
-    const s=JSON.parse(localStorage.getItem("cmx-set")||"{}");
-    s.lang=c;localStorage.setItem("cmx-set",JSON.stringify(s));
-  }catch{}
-  location.reload();
-});
-document.addEventListener("click",e=>{if(!e.target.closest("#langWrap"))closeLangMenu()});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeLangMenu()});
+langMenu.addEventListener("click",e=>{const b=e.target.closest("button[data-lang]");if(!b)return;const c=b.dataset.lang;if(c===ui){closeLangMenu();return}try{localStorage.setItem("cm-lang",c);const s=JSON.parse(localStorage.getItem("cmx-set")||"{}");s.lang=c;localStorage.setItem("cmx-set",JSON.stringify(s))}catch{}location.reload()});
+document.addEventListener("click",e=>{if(!e.target.closest("#langWrap"))closeLangMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeLangMenu()});
 
 function setStatus(value){$("playerStatus").textContent=value}
-function showState(head,detail=""){
-$("player").innerHTML=`<div class="state"><b>${esc(head)}</b><small>${esc(detail)}</small></div>`;
-}
-function cleanupPlayer(){
-if(currentPlayer){
-try{currentPlayer.destroy()}catch{}
-currentPlayer=null;
-}
-}
-
-/* Sources & YouTube helper */
-const YT_CACHE_KEY="cm-yt-cache";
-function getYtKey(){
-  try{return (localStorage.getItem("cm-yt-key")||CONFIG.youtubeKey||"").trim()}catch{return (CONFIG.youtubeKey||"").trim()}
-}
+function showState(head,detail=""){$("player").innerHTML=`<div class="state"><b>${esc(head)}</b><small>${esc(detail)}</small></div>`}
+function cleanupPlayer(){if(currentPlayer){try{currentPlayer.destroy()}catch{}currentPlayer=null}}
 function normalizeEmbedUrl(raw){
-  try{
-    const u=new URL(raw);
-    const h=u.hostname.replace(/^www\./i,"").toLowerCase();
-    if(h==="youtu.be"){
-      const vid=u.pathname.replace(/^\//,"").split("/")[0];
-      if(vid)return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`;
-    }
-    if(h==="youtube.com"||h==="m.youtube.com"||h==="youtube-nocookie.com"){
-      const list=u.searchParams.get("list");
-      const v=u.searchParams.get("v");
-      if(u.pathname==="/playlist"&&list)return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0`;
-      if(v)return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?rel=0`;
-    }
-  }catch{}
-  return raw;
+ try{const u=new URL(raw),h=u.hostname.replace(/^www\./i,"").toLowerCase();
+  if(h==="youtu.be"){const vid=u.pathname.replace(/^\//,"").split("/")[0];if(vid)return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`}
+  if(h==="youtube.com"||h==="m.youtube.com"||h==="youtube-nocookie.com"){const list=u.searchParams.get("list"),v=u.searchParams.get("v");if(u.pathname==="/playlist"&&list)return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0`;if(v)return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?rel=0`}
+ }catch{}return raw
 }
-function defaultArabicQuery(){
-  const name=(titleData?.original_language==="ar"?titleData?.original_name||titleData?.original_title:titleData?.name||titleData?.title)||titleData?.name||titleData?.title||"";
-  const year=(titleData?.release_date||titleData?.first_air_date||"").slice(0,4);
-  if(type==="tv"){
-    return seasonNo>1?`${name} الموسم ${seasonNo} الحلقة ${episodeNo}`.trim():`${name} الحلقة ${episodeNo}`.trim();
-  }
-  return `${name} ${year} فيلم كامل`.trim();
-}
-function updateYtExternalLink(q){
-  $("ytExternalLink").href=`https://www.youtube.com/results?search_query=${encodeURIComponent(q||defaultArabicQuery())}`;
-}
-function readYtCache(){
-  try{return JSON.parse(localStorage.getItem(YT_CACHE_KEY)||"{}")}catch{return {}}
-}
-function writeYtCache(query,items){
-  try{
-    const cache=readYtCache();
-    cache[query]={t:Date.now(),items};
-    const keys=Object.keys(cache);
-    if(keys.length>60){
-      keys.sort((a,b)=>(cache[a].t||0)-(cache[b].t||0));
-      for(let i=0;i<keys.length-60;i++)delete cache[keys[i]];
-    }
-    localStorage.setItem(YT_CACHE_KEY,JSON.stringify(cache));
-  }catch{}
-}
-let arabicItems=[];
-let arabicActiveVideo="";
-function playYtVideo(videoId,title=""){
-  if(!videoId)return;
-  arabicActiveVideo=videoId;
-  cleanupPlayer();
-  $("player").innerHTML="";
-  [...$("arabicResults").querySelectorAll("button[data-vid]")].forEach(b=>b.classList.toggle("active",b.dataset.vid===videoId));
-  currentPlayer=createPlayer($("player"),{
-    id:"yt-"+videoId,
-    type:"embed",
-    url:`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`,
-    label:title||T.arabicServer
-  },(code,reason)=>{
-    $("notice").textContent=reason||code;
-  });
-}
-function renderArabicResults(items){
-  arabicItems=items||[];
-  const box=$("arabicResults");
-  if(!arabicItems.length){box.innerHTML="";return}
-  box.innerHTML=arabicItems.map((it,idx)=>`
-    <button type="button" class="arabic-item ${idx===0?"active":""}" data-vid="${esc(it.id)}">
-      ${it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy">`:""}
-      <div class="arabic-item-txt">
-        <b>${esc(it.title)}</b>
-        <small>${esc(it.channel||"")}</small>
-      </div>
-    </button>`).join("");
-}
-async function runArabicSearch(query,requestId){
-  const q=(query||defaultArabicQuery()).trim();
-  $("arabicQuery").value=q;
-  updateYtExternalLink(q);
-  const key=getYtKey();
-  if(!key){
-    $("ytKeyBox").hidden=false;
-    $("ytKeyInput").value="";
-    $("arabicResults").innerHTML="";
-    setStatus(T.arabicServer);
-    showState(T.arabicNoKeyHead,T.arabicNoKeySub);
-    return;
-  }
-  $("ytKeyBox").hidden=true;
-  const cached=readYtCache()[q];
-  if(cached&&Array.isArray(cached.items)&&cached.items.length){
-    if(requestId!==playbackRequest)return;
-    renderArabicResults(cached.items);
-    playYtVideo(cached.items[0].id,cached.items[0].title);
-    setStatus(`${T.arabicServer} · YouTube`);
-    return;
-  }
-  setStatus(T.arabicSearching);
-  showState(T.arabicSearching,q);
-  $("arabicResults").innerHTML="";
-  try{
-    const url=new URL("https://www.googleapis.com/youtube/v3/search");
-    url.searchParams.set("part","snippet");
-    url.searchParams.set("type","video");
-    url.searchParams.set("videoEmbeddable","true");
-    url.searchParams.set("maxResults","6");
-    url.searchParams.set("q",q);
-    url.searchParams.set("key",key);
-    const res=await fetch(url.toString());
-    const data=await res.json();
-    if(requestId!==playbackRequest)return;
-    if(!res.ok||data?.error){
-      const msg=data?.error?.message||`HTTP ${res.status}`;
-      setStatus(T.arabicErr);
-      showState(T.arabicErr,msg);
-      $("ytKeyBox").hidden=false;
-      return;
-    }
-    const items=(data.items||[]).filter(x=>x.id?.videoId).map(x=>({
-      id:x.id.videoId,
-      title:x.snippet?.title||"",
-      channel:x.snippet?.channelTitle||"",
-      thumb:x.snippet?.thumbnails?.medium?.url||x.snippet?.thumbnails?.default?.url||""
-    }));
-    if(!items.length){
-      setStatus(T.arabicNoRes);
-      showState(T.arabicNoRes,T.arabicNoResSub);
-      return;
-    }
-    writeYtCache(q,items);
-    renderArabicResults(items);
-    playYtVideo(items[0].id,items[0].title);
-    setStatus(`${T.arabicServer} · YouTube`);
-  }catch(err){
-    if(requestId!==playbackRequest)return;
-    setStatus(T.arabicErr);
-    showState(T.arabicErr,err?.message||T.arabicNoResSub);
-  }
-}
-
-$("arabicResults").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-vid]");
-  if(!b)return;
-  const item=arabicItems.find(x=>x.id===b.dataset.vid);
-  playYtVideo(b.dataset.vid,item?.title||"");
-});
-$("arabicForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const request=++playbackRequest;
-  runArabicSearch($("arabicQuery").value,request);
-});
-$("ytKeyToggle").addEventListener("click",()=>{
-  $("ytKeyBox").hidden=!$("ytKeyBox").hidden;
-  if(!$("ytKeyBox").hidden)$("ytKeyInput").value=getYtKey();
-});
-$("ytKeySave").addEventListener("click",()=>{
-  const v=$("ytKeyInput").value.trim();
-  if(!v)return;
-  try{localStorage.setItem("cm-yt-key",v)}catch{}
-  $("notice").textContent=T.arabicSaved;
-  const request=++playbackRequest;
-  runArabicSearch($("arabicQuery").value||defaultArabicQuery(),request);
-});
-$("ytKeyClear").addEventListener("click",()=>{
-  try{localStorage.removeItem("cm-yt-key")}catch{}
-  $("ytKeyInput").value="";
-  const request=++playbackRequest;
-  runArabicSearch($("arabicQuery").value||defaultArabicQuery(),request);
-});
-
 function listSources(){
-const key=type==="movie"?`movie:${id}`:`tv:${id}:${seasonNo}:${episodeNo}`;
-const own=sourceStore?.list(key)||[];
-const series=type==="tv"?sourceStore?.list(`tv:${id}`)||[]:[];
-const unique=new Map();
-for(const source of [...own,...series]){
-if(source&&["mp4","hls","embed"].includes(source.type)&&/^https:\/\//i.test(source.url||"")){
-const normalized=source.type==="embed"?{...source,url:normalizeEmbedUrl(source.url)}:source;
-unique.set(normalized.url,normalized);
+ const key=type==="movie"?`movie:${id}`:`tv:${id}:${seasonNo}:${episodeNo}`;
+ const own=sourceStore?.list(key)||[],series=type==="tv"?sourceStore?.list(`tv:${id}`)||[]:[];
+ const unique=new Map();
+ for(const source of [...own,...series]){
+  if(source&&["mp4","hls","embed"].includes(source.type)&&/^https:\/\//i.test(source.url||"")){
+   const normalized=source.type==="embed"?{...source,url:normalizeEmbedUrl(source.url)}:source;unique.set(normalized.url,normalized);
+  }
+ }
+ const custom=[...unique.values()];
+ const s1={id:"vidlink",type:"embed",url:type==="movie"?`https://vidlink.pro/movie/${id}`:`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,label:"CINEMIND Server 1"};
+ const s2={id:"vidsrc",type:"embed",url:type==="movie"?`https://vidsrc.sh/embed/movie/${id}`:`https://vidsrc.sh/embed/tv/${id}/${seasonNo}/${episodeNo}`,label:"CINEMIND Server 2"};
+ const shahid={id:"shahid-free",type:"shahid",url:"https://shahid.mbc.net/ar/series?Account+=ShahidVOD",label:T.shahid};
+ return [...custom,s1,s2,...(type==="tv"?[shahid]:[])];
 }
-}
-const custom=[...unique.values()];
-const s1={
-id:"vidlink",
-type:"embed",
-url:type==="movie"?`https://vidlink.pro/movie/${id}`:`https://vidlink.pro/tv/${id}/${seasonNo}/${episodeNo}`,
-label:"CINEMIND Server 1"
-};
-const s2={
-id:"vidsrc",
-type:"embed",
-url:type==="movie"?`https://vidsrc.sh/embed/movie/${id}`:`https://vidsrc.sh/embed/tv/${id}/${seasonNo}/${episodeNo}`,
-label:"CINEMIND Server 2"
-};
-const sArabic={
-id:"arabic",
-type:"arabic-search",
-url:"",
-label:`${T.arabicServer} (YouTube)`
-};
-const isArabicTitle=titleData?.original_language==="ar";
-return isArabicTitle?[...custom,sArabic,s1,s2]:[...custom,s1,s2,sArabic];
-}
-
 function renderSources(){
-$("sources").innerHTML=currentSources.map((source,index)=>`
-<button type="button" dir="${source.id==="arabic"?document.documentElement.dir:"ltr"}" data-source="${index}" class="${index===0?"active":""}">
-${esc(source.label||`Server ${index+1}`)}
-</button>`).join("");
+ $("sources").innerHTML=currentSources.map((source,index)=>`<button type="button" dir="${source.id==="shahid-free"?"rtl":"ltr"}" data-source="${index}" class="${index===0?"active":""}">${esc(source.label||`Server ${index+1}`)}</button>`).join("");
 }
-
-/* Playback */
 let playbackRequest=0;
 async function startSource(index=0){
-const request=++playbackRequest;
-cleanupPlayer();
-$("notice").textContent="";
-$("player").innerHTML="";
-if(!currentSources.length){
-$("arabicPanel").hidden=true;
-setStatus(T.noSource);
-showState(T.noSourceLong);
-return;
+ const request=++playbackRequest;cleanupPlayer();$("notice").textContent="";$("player").innerHTML="";
+ if(!currentSources.length){setStatus(T.noSource);showState(T.noSourceLong);return}
+ if(index>=currentSources.length){setStatus(T.failedAll);showState(T.failedAllLong,T.tryOther);return}
+ const source=currentSources[index];
+ [...$("sources").querySelectorAll("button")].forEach((button,i)=>button.classList.toggle("active",i===index));
+ if(source.type==="shahid"){
+  setStatus(T.shahid);
+  $("player").innerHTML=`<div class="state"><b>${esc(T.shahid)}</b><small>${esc(T.shahidHint)}</small><a class="shahid-link" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(T.shahidOpen)}</a></div>`;
+  return;
+ }
+ setStatus(T.sourceOf(index+1,currentSources.length));
+ try{
+  currentPlayer=createPlayer($("player"),source,(code,reason)=>{
+   if(request!==playbackRequest)return;
+   $("notice").textContent=T.sourceErr(index+1,reason||code);
+   if(index+1<currentSources.length)startSource(index+1);
+   else{setStatus(T.playFailed);showState(T.playFailedLong,reason||T.checkLink)}
+  });
+ }catch(error){
+  if(request!==playbackRequest)return;
+  $("notice").textContent=error.message||T.playerErr;
+  if(index+1<currentSources.length)startSource(index+1);
+  else{setStatus(T.playFailed);showState(T.playFailedLong,error.message||T.checkLink)}
+ }
 }
-if(index>=currentSources.length){
-$("arabicPanel").hidden=true;
-setStatus(T.failedAll);
-showState(T.failedAllLong,T.tryOther);
-return;
-}
-const source=currentSources[index];
-[...$("sources").querySelectorAll("button")].forEach((button,i)=>{
-button.classList.toggle("active",i===index);
-});
-if(source.type==="arabic-search"){
-$("arabicPanel").hidden=false;
-const q=defaultArabicQuery();
-updateYtExternalLink(q);
-await runArabicSearch(q,request);
-return;
-}
-$("arabicPanel").hidden=true;
-setStatus(T.sourceOf(index+1,currentSources.length));
-try{
-currentPlayer=createPlayer($("player"),source,(code,reason)=>{
-if(request!==playbackRequest)return;
-$("notice").textContent=T.sourceErr(index+1,reason||code);
-if(index+1<currentSources.length){
-startSource(index+1);
-return;
-}
-setStatus(T.playFailed);
-showState(T.playFailedLong,reason||T.checkLink);
-});
-}catch(error){
-if(request!==playbackRequest)return;
-$("notice").textContent=error.message||T.playerErr;
-if(index+1<currentSources.length){
-startSource(index+1);
-}else{
-setStatus(T.playFailed);
-showState(T.playFailedLong,error.message);
-}
-}
-}
-$("sources").addEventListener("click",event=>{
-const button=event.target.closest("button[data-source]");
-if(button)startSource(Number(button.dataset.source));
-});
+$("sources").addEventListener("click",event=>{const button=event.target.closest("button[data-source]");if(button)startSource(Number(button.dataset.source))});
 
-/* Details */
 function renderDetails(data){
-const name=data.title||data.name||T.untitled;
-document.title=`${name} — CINEMIND_X`;
-const year=(data.release_date||data.first_air_date||"").slice(0,4);
-const genres=(data.genres||[]).map(g=>g.name).filter(Boolean).join(" · ");
-$("details").hidden=false;
-$("details").innerHTML=`
-${data.poster_path?`<img class="poster" src="${esc(poster(data.poster_path,"w342"))}" alt="${esc(T.posterAlt(name))}" loading="lazy">`:"<div></div>"}
-<div>
-<h1 class="title">${esc(name)}</h1>
-<div class="meta">${data.vote_average?`⭐ ${Number(data.vote_average).toFixed(1)} · `:""}${esc(year)}${genres?" · "+esc(genres):""}</div>
-<p class="overview">${esc(data.overview||T.noOverview)}</p>
-</div>`;
+ const name=data.title||data.name||T.untitled;document.title=`${name} — CINEMIND_X`;
+ const year=(data.release_date||data.first_air_date||"").slice(0,4),genres=(data.genres||[]).map(g=>g.name).filter(Boolean).join(" · ");
+ $("details").hidden=false;
+ $("details").innerHTML=`${data.poster_path?`<img class="poster" src="${esc(poster(data.poster_path,"w342"))}" alt="${esc(T.posterAlt(name))}" loading="lazy">`:"<div></div>"}<div><h1 class="title">${esc(name)}</h1><div class="meta">${data.vote_average?`⭐ ${Number(data.vote_average).toFixed(1)} · `:""}${esc(year)}${genres?" · "+esc(genres):""}</div><p class="overview">${esc(data.overview||T.noOverview)}</p></div>`;
 }
-
-/* Seasons and episodes */
 async function loadSeason(){
-const data=await getSeason(id,seasonNo);
-const episodes=data.episodes||[];
-$("episodes").innerHTML=episodes.length
-?episodes.map(item=>`
-<button type="button" class="episode ${item.episode_number===episodeNo?"active":""}" data-episode="${item.episode_number}" aria-label="${esc(T.episode(item.episode_number))}">
-${item.episode_number}
-</button>`).join("")
-:`<div class="empty">${esc(T.noEpisodes)}</div>`;
+ const data=await getSeason(id,seasonNo),episodes=data.episodes||[];
+ $("episodes").innerHTML=episodes.length?episodes.map(item=>`<button type="button" class="episode ${item.episode_number===episodeNo?"active":""}" data-episode="${item.episode_number}" aria-label="${esc(T.episode(item.episode_number))}">${item.episode_number}</button>`).join(""):`<div class="empty">${esc(T.noEpisodes)}</div>`;
 }
 async function changeEpisode(number){
-episodeNo=number;
-history.replaceState({},"",`watch.html?type=tv&id=${id}&s=${seasonNo}&e=${episodeNo}`);
-currentSources=listSources();
-renderSources();
-startSource(0);
-await loadSeason();
+ episodeNo=number;history.replaceState({},"",`watch.html?type=tv&id=${id}&s=${seasonNo}&e=${episodeNo}`);
+ currentSources=listSources();renderSources();startSource(0);await loadSeason();
 }
-$("episodes").addEventListener("click",async event=>{
-const button=event.target.closest("button[data-episode]");
-if(button)await changeEpisode(Number(button.dataset.episode));
-});
+$("episodes").addEventListener("click",async event=>{const button=event.target.closest("button[data-episode]");if(button)await changeEpisode(Number(button.dataset.episode))});
 async function changeSeason(number){
-seasonNo=number;
-episodeNo=1;
-[...$("seasons").querySelectorAll("button")].forEach(button=>
-button.classList.toggle("active",Number(button.dataset.season)===seasonNo));
-history.replaceState({},"",`watch.html?type=tv&id=${id}&s=${seasonNo}&e=${episodeNo}`);
-await loadSeason();
-currentSources=listSources();
-renderSources();
-startSource(0);
+ seasonNo=number;episodeNo=1;
+ [...$("seasons").querySelectorAll("button")].forEach(button=>button.classList.toggle("active",Number(button.dataset.season)===seasonNo));
+ history.replaceState({},"",`watch.html?type=tv&id=${id}&s=${seasonNo}&e=${episodeNo}`);
+ await loadSeason();currentSources=listSources();renderSources();startSource(0);
 }
-$("seasons").addEventListener("click",async event=>{
-const button=event.target.closest("button[data-season]");
-if(button)await changeSeason(Number(button.dataset.season));
-});
+$("seasons").addEventListener("click",async event=>{const button=event.target.closest("button[data-season]");if(button)await changeSeason(Number(button.dataset.season))});
 
-/* Initialize */
 async function initialize(){
-if(!id&&params.get("q"))id=await findId(type,params.get("q"),params.get("y"));
-if(!id)throw new Error(T.noId);
-titleData=type==="tv"?await getShow(id):await getMovie(id);
-renderDetails(titleData);
-sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
-currentSources=listSources();
-renderSources();
-startSource(0);
-if(type==="tv"){
-$("tvPanel").hidden=false;
-const seasons=(titleData.seasons||[]).filter(s=>s.season_number>0);
-$("seasons").innerHTML=seasons.map(s=>`
-<button type="button" data-season="${s.season_number}" class="season ${s.season_number===seasonNo?"active":""}">
-${esc(T.season(s.season_number))}
-</button>`).join("");
-await loadSeason();
+ if(!id&&params.get("q"))id=await findId(type,params.get("q"),params.get("y"));
+ if(!id)throw new Error(T.noId);
+ titleData=type==="tv"?await getShow(id):await getMovie(id);renderDetails(titleData);
+ sourceStore=await new SourceStore().load(CONFIG.sourcesUrl);
+ currentSources=listSources();renderSources();
+ if(type==="tv"){
+  $("tvPanel").hidden=false;
+  const seasons=(titleData.seasons||[]).filter(s=>s.season_number>0);
+  $("seasons").innerHTML=seasons.map(s=>`<button type="button" data-season="${s.season_number}" class="season ${s.season_number===seasonNo?"active":""}">${esc(T.season(s.season_number))}</button>`).join("");
+  await loadSeason();
+ }
+ startSource(0);
 }
-}
-initialize().catch(error=>{
-console.error("CINEMIND_X watch error:",error);
-setStatus(T.loadErrTitle);
-showState(T.loadErrHead,error.message||T.loadErrHint);
-});
+initialize().catch(error=>{console.error("CINEMIND_X watch error:",error);setStatus(T.loadErrTitle);showState(T.loadErrHead,error.message||T.loadErrHint)});
 </script>
 </body>
 </html>
